@@ -695,7 +695,8 @@ export function AgentPortalClient() {
                                   {lead.no_wa}
                                 </span>
                                 <span className="text-xs text-slate-500">
-                                  {extractOriginFromNote(lead.catatan)}
+                                  {lead.asal_wilayah ||
+                                    extractOriginFromNote(lead.catatan)}
                                 </span>
                               </div>
                             </td>

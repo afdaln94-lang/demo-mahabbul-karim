@@ -41,6 +41,7 @@ export interface DbJamaah {
   kode_booking: string;
   nama_lengkap: string;
   no_wa: string;
+  asal_wilayah: string;
   paket_id: string | null;
   nama_paket: string;
   agen_id: string | null;
@@ -96,6 +97,7 @@ export function mapDbPaketToTravelPackage(row: DbPaket): TravelPackage {
     name: row.nama_paket,
     shortName: row.nama_paket,
     category: isHaji ? "haji" : "umrah",
+    harga_tampil: row.harga_tampil,
     priceDisplay: row.harga_tampil,
     priceSubLabel: isHaji
       ? "Porsi mulai dari"

@@ -3,6 +3,7 @@ export interface TravelPackage {
   name: string;
   shortName: string;
   category: "umrah" | "haji";
+  harga_tampil?: string;
   priceDisplay: string;
   priceSubLabel?: string;
   numericPriceIdr?: number;

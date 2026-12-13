@@ -100,10 +100,21 @@ export function PreWhatsappForm({
           : activeReferral.code
         : "Pendaftaran Langsung Website";
 
+      const trimmedName = fullName.trim();
+      const trimmedWa = whatsapp.trim();
+      const trimmedOrigin = origin.trim();
+
+      if (!trimmedOrigin) {
+        setSubmitError("Mohon isi Asal Kecamatan di Bone / Kota Perantau.");
+        setSubmitting(false);
+        return;
+      }
+
       const { error } = await supabase.from("jamaah").insert({
         kode_booking: bookingCode,
-        nama_lengkap: fullName.trim(),
-        no_wa: whatsapp.trim(),
+        nama_lengkap: trimmedName,
+        no_wa: trimmedWa,
+        asal_wilayah: trimmedOrigin,
         paket_id: UUID_REGEX.test(selectedPackage.id)
           ? selectedPackage.id
           : null,
@@ -114,7 +125,6 @@ export function PreWhatsappForm({
             : null,
         kode_agen: activeReferral?.code ?? null,
         status: "Baru",
-        catatan: `Asal: ${origin.trim()}`,
       });
 
       if (error) {
@@ -126,9 +136,9 @@ export function PreWhatsappForm({
         ``,
         `Saya ingin konsultasi & amankan seat dengan data berikut:`,
         `• Kode Booking: ${bookingCode}`,
-        `• Nama Lengkap: ${fullName.trim()}`,
-        `• No. WhatsApp: ${whatsapp.trim()}`,
-        `• Asal Kecamatan / Kota: ${origin.trim()}`,
+        `• Nama Lengkap: ${trimmedName}`,
+        `• No. WhatsApp: ${trimmedWa}`,
+        `• Asal Kecamatan / Kota: ${trimmedOrigin}`,
         `• Pilihan Paket: ${selectedPackage.name}`,
         `• Kode Mitra / Agen: ${referralLabel}`,
         ``,
@@ -453,7 +463,7 @@ export function PreWhatsappForm({
                 >
                   {packages.map((pkg) => (
                     <option key={pkg.id} value={pkg.id}>
-                      {pkg.name} — {pkg.priceDisplay}
+                      {pkg.name} — {pkg.harga_tampil ?? pkg.priceDisplay}
                     </option>
                   ))}
                 </select>

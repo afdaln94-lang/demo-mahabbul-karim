@@ -1022,7 +1022,8 @@ export function AdminPortalClient() {
                                     {j.no_wa}
                                   </span>
                                   <span className="text-xs text-slate-500">
-                                    {extractOriginFromNote(j.catatan)}
+                                    {j.asal_wilayah ||
+                                      extractOriginFromNote(j.catatan)}
                                   </span>
                                 </div>
                               </td>
