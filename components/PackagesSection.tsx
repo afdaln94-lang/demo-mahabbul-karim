@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   CalendarDays,
@@ -20,7 +20,6 @@ import { useHorizontalCarousel } from "@/lib/useHorizontalCarousel";
 import {
   FadeInSection,
   MotionButton,
-  StaggerItem,
 } from "./MotionPrimitives";
 
 interface PackagesSectionProps {
@@ -39,6 +38,8 @@ export function PackagesSection({
   const prefersReduced = useReducedMotion();
   const [detailPkg, setDetailPkg] = useState<TravelPackage | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isSectionInView = useInView(sectionRef, { once: true, amount: 0.05 });
 
   const useDesktopCarousel = packages.length > 3;
   const carousel = useHorizontalCarousel(packages.length, prefersReduced);
@@ -103,6 +104,7 @@ export function PackagesSection({
 
   return (
     <section
+      ref={sectionRef}
       id="paket-unggulan"
       className="bg-slate-50/75 py-20 sm:py-28 border-y border-slate-200/60"
     >
@@ -170,26 +172,11 @@ export function PackagesSection({
             )}
 
             {/* Mobile: Carousel | Desktop: Smart Grid (<= 3) atau Horizontal Carousel (> 3) */}
-            <motion.div
+            <div
               ref={carousel.scrollerRef}
               tabIndex={0}
               role="region"
               aria-label="Daftar Paket Umrah dan Haji Khusus"
-              initial={prefersReduced ? false : "hidden"}
-              whileInView={prefersReduced ? undefined : "visible"}
-              viewport={{ once: true, amount: 0.15 }}
-              variants={
-                prefersReduced
-                  ? undefined
-                  : {
-                      hidden: {},
-                      visible: {
-                        transition: {
-                          staggerChildren: 0.1,
-                        },
-                      },
-                    }
-              }
               className={
                 useDesktopCarousel
                   ? "flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 md:gap-6 pb-5 pt-2 px-4 -mx-4 md:mx-0 md:px-0 no-scrollbar focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
@@ -220,18 +207,27 @@ export function PackagesSection({
                         : "flex w-[85%] shrink-0 snap-center md:w-auto"
                     }
                   >
-                    <StaggerItem className="flex w-full">
-                      <motion.article
-                        whileHover={prefersReduced ? undefined : { y: -5 }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className={`flex w-full flex-col overflow-hidden rounded-3xl transition-shadow ${
-                          isSelected
-                            ? "bg-white ring-2 ring-amber-500 shadow-[0_18px_45px_rgba(245,158,11,0.14)]"
-                            : isHighlighted
-                            ? "bg-white ring-1 ring-emerald-900/20 shadow-[0_14px_40px_rgba(6,78,59,0.09)] hover:shadow-[0_20px_50px_rgba(6,78,59,0.14)]"
-                            : "bg-white ring-1 ring-slate-200/80 shadow-[0_10px_30px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]"
-                        }`}
-                      >
+                    <motion.article
+                      initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                      animate={
+                        prefersReduced || isSectionInView
+                          ? { opacity: 1, y: 0 }
+                          : { opacity: 0, y: 18 }
+                      }
+                      whileHover={prefersReduced ? undefined : { y: -5 }}
+                      transition={{
+                        duration: 0.5,
+                        delay: prefersReduced ? 0 : Math.min(idx, 3) * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={`flex w-full flex-col overflow-hidden rounded-3xl transition-shadow ${
+                        isSelected
+                          ? "bg-white ring-2 ring-amber-500 shadow-[0_18px_45px_rgba(245,158,11,0.14)]"
+                          : isHighlighted
+                          ? "bg-white ring-1 ring-emerald-900/20 shadow-[0_14px_40px_rgba(6,78,59,0.09)] hover:shadow-[0_20px_50px_rgba(6,78,59,0.14)]"
+                          : "bg-white ring-1 ring-slate-200/80 shadow-[0_10px_30px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]"
+                      }`}
+                    >
                         {/* Header Kartu Minimalis */}
                         <div
                           className={`p-7 pb-6 ${
@@ -366,11 +362,10 @@ export function PackagesSection({
                           </div>
                         </div>
                       </motion.article>
-                    </StaggerItem>
                   </div>
                 );
               })}
-            </motion.div>
+            </div>
 
             {/* Indikator Titik Aktif (Dot Indicator) khusus layar HP */}
             {packages.length > 1 && (
