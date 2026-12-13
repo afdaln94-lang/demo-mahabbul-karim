@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+}
+
+:root {
+  --target-size: 44px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6.5rem;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(code) {
+  overflow-wrap: anywhere;
+}
+
+/* Form validation feedback deferred until after user interaction (:user-invalid / :user-valid) */
+.mk-input:user-invalid {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.mk-input:user-valid {
+  border-color: #059669;
+}
+
+.mk-input + .mk-error-msg {
+  display: none;
+}
+
+.mk-input:user-invalid + .mk-error-msg {
+  display: flex;
+}
+
+/* Custom accessible range slider untuk Kalkulator Tabungan Umroh */
+.mk-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: 9999px;
+  background: #d1fae5;
+  outline: none;
+}
+
+.mk-range:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 4px;
+}
+
+.mk-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #064e3b;
+  border: 4px solid #f59e0b;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.3);
+}
+
+.mk-range::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #064e3b;
+  border: 4px solid #f59e0b;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.3);
+}
+
+/* Native <dialog> modal scroll containment & luxury backdrop */
+dialog.mk-dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(40rem, calc(100vw - 2rem));
+  max-height: min(88dvh, 46rem);
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+dialog.mk-dialog::backdrop {
+  background: rgba(2, 28, 22, 0.65);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mk-dialog[open] {
+    animation: mk-dialog-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes mk-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Responsive Data Table berbasis Container Queries untuk Portal Agen */
+.mk-table-wrapper {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.mk-responsive-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+@container (width < 680px) {
+  .mk-responsive-table,
+  .mk-responsive-table thead,
+  .mk-responsive-table tbody,
+  .mk-responsive-table tr,
+  .mk-responsive-table th,
+  .mk-responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .mk-responsive-table thead {
+    display: none;
+  }
+
+  .mk-responsive-table tbody tr {
+    margin-block-end: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.875rem;
+    background-color: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
+  .mk-responsive-table tbody th {
+    background-color: #ecfdf5;
+    border-bottom: 1px solid #d1fae5;
+    padding: 0.875rem 1rem;
+    text-align: left;
+  }
+
+  .mk-responsive-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: right;
+  }
+
+  .mk-responsive-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .mk-responsive-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #475569;
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
