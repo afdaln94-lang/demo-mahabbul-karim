@@ -36,6 +36,16 @@ li {
   overflow-wrap: anywhere;
 }
 
+/* Sembunyikan scrollbar horizontal pada carousel mobile agar bersih */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Form validation feedback deferred until after user interaction (:user-invalid / :user-valid) */
 .mk-input:user-invalid {
   border-color: #dc2626;

@@ -17,7 +17,6 @@ import { TravelPackage } from "@/lib/mockData";
 import {
   FadeInSection,
   MotionButton,
-  StaggerContainer,
   StaggerItem,
 } from "./MotionPrimitives";
 
@@ -28,6 +27,10 @@ interface PackagesSectionProps {
   onSelectPackage: (pkg: TravelPackage) => void;
 }
 
+interface ScrollSnapChangeEvent extends Event {
+  snapTargetInline?: Element | null;
+}
+
 export function PackagesSection({
   packages,
   loading = false,
@@ -36,7 +39,11 @@ export function PackagesSection({
 }: PackagesSectionProps) {
   const prefersReduced = useReducedMotion();
   const [detailPkg, setDetailPkg] = useState<TravelPackage | null>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
+
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -90,6 +97,78 @@ export function PackagesSection({
     };
   }, []);
 
+  // Sinkronisasi dot indicator aktif saat carousel mobile digeser (scrollsnapchange + fallback IntersectionObserver)
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || packages.length <= 1) return;
+
+    const nodes = cardRefs.current.slice(0, packages.length);
+
+    if ("onscrollsnapchange" in HTMLElement.prototype) {
+      const onSnapChange = (event: Event) => {
+        const snapEvent = event as ScrollSnapChangeEvent;
+        const target = snapEvent.snapTargetInline;
+        if (!target) return;
+        const idx = nodes.findIndex((el) => el === target);
+        if (idx >= 0) {
+          setActiveSlideIndex(idx);
+        }
+      };
+
+      scroller.addEventListener("scrollsnapchange", onSnapChange);
+      return () => {
+        scroller.removeEventListener("scrollsnapchange", onSnapChange);
+      };
+    }
+
+    // Fallback untuk Safari & Firefox
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let bestIdx = -1;
+        let bestRatio = 0;
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+            const idx = nodes.findIndex((el) => el === entry.target);
+            if (idx >= 0) {
+              bestRatio = entry.intersectionRatio;
+              bestIdx = idx;
+            }
+          }
+        }
+        if (bestIdx >= 0) {
+          setActiveSlideIndex(bestIdx);
+        }
+      },
+      {
+        root: scroller,
+        threshold: [0.55, 0.75],
+      }
+    );
+
+    nodes.forEach((node) => {
+      if (node) observer.observe(node);
+    });
+
+    return () => observer.disconnect();
+  }, [packages]);
+
+  useEffect(() => {
+    if (activeSlideIndex >= packages.length && packages.length > 0) {
+      setActiveSlideIndex(0);
+    }
+  }, [packages.length, activeSlideIndex]);
+
+  function scrollToSlide(index: number) {
+    const target = cardRefs.current[index];
+    if (!target) return;
+    target.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+    setActiveSlideIndex(index);
+  }
+
   function handleSelectFromModal(pkg: TravelPackage) {
     dialogRef.current?.close();
     setDetailPkg(null);
@@ -111,7 +190,9 @@ export function PackagesSection({
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
             Tampilan ringkas agar mudah dibandingkan. Klik{" "}
-            <strong className="text-slate-800">&ldquo;Lihat Rincian Paket&rdquo;</strong>{" "}
+            <strong className="text-slate-800">
+              &ldquo;Lihat Rincian Paket&rdquo;
+            </strong>{" "}
             untuk fasilitas lengkap atau langsung pilih paket untuk konsultasi
             WhatsApp.
           </p>
@@ -125,160 +206,242 @@ export function PackagesSection({
             </p>
           </div>
         ) : (
-          <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
-            {packages.map((pkg, idx) => {
-              const isSelected = selectedPackageId === pkg.id;
-              const isHighlighted =
-                idx === 0 || pkg.badgeVariant === "amber";
+          <div className="mt-8 md:mt-12">
+            {/* Petunjuk geser halus khusus layar HP (< 768px) */}
+            {packages.length > 1 && (
+              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-emerald-900/80 md:hidden">
+                <span>Geser ke samping untuk melihat paket lain &rarr;</span>
+                <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 font-bold text-emerald-900">
+                  {activeSlideIndex + 1} / {packages.length}
+                </span>
+              </div>
+            )}
 
-            const badgeClass =
-              pkg.badgeVariant === "amber"
-                ? "bg-amber-500 text-slate-950"
-                : pkg.badgeVariant === "emerald"
-                ? "bg-emerald-900 text-amber-300"
-                : "bg-slate-900 text-amber-300";
+            {/* Mobile: Horizontal Swipe Carousel | Desktop (md+): Grid 3 Kolom */}
+            <motion.div
+              ref={scrollerRef}
+              tabIndex={0}
+              role="region"
+              aria-label="Daftar Paket Umrah dan Haji Khusus"
+              initial={prefersReduced ? false : "hidden"}
+              whileInView={prefersReduced ? undefined : "visible"}
+              viewport={{ once: true, amount: 0.15 }}
+              variants={
+                prefersReduced
+                  ? undefined
+                  : {
+                      hidden: {},
+                      visible: {
+                        transition: {
+                          staggerChildren: 0.1,
+                        },
+                      },
+                    }
+              }
+              className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-5 pt-2 px-4 -mx-4 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:pt-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
+            >
+              {packages.map((pkg, idx) => {
+                const isSelected = selectedPackageId === pkg.id;
+                const isHighlighted =
+                  idx === 0 || pkg.badgeVariant === "amber";
 
-            return (
-              <StaggerItem key={pkg.id} className="flex">
-                <motion.article
-                  whileHover={prefersReduced ? undefined : { y: -5 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className={`flex w-full flex-col overflow-hidden rounded-3xl transition-shadow ${
-                    isSelected
-                      ? "bg-white ring-2 ring-amber-500 shadow-[0_18px_45px_rgba(245,158,11,0.14)]"
-                      : isHighlighted
-                      ? "bg-white ring-1 ring-emerald-900/20 shadow-[0_14px_40px_rgba(6,78,59,0.09)] hover:shadow-[0_20px_50px_rgba(6,78,59,0.14)]"
-                      : "bg-white ring-1 ring-slate-200/80 shadow-[0_10px_30px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]"
-                  }`}
-                >
-                  {/* Header Kartu Minimalis */}
+                const badgeClass =
+                  pkg.badgeVariant === "amber"
+                    ? "bg-amber-500 text-slate-950"
+                    : pkg.badgeVariant === "emerald"
+                    ? "bg-emerald-900 text-amber-300"
+                    : "bg-slate-900 text-amber-300";
+
+                return (
                   <div
-                    className={`p-7 pb-6 ${
-                      isHighlighted
-                        ? "bg-gradient-to-br from-emerald-950 to-emerald-900 text-white"
-                        : "bg-white text-slate-900 border-b border-slate-100"
-                    }`}
+                    key={pkg.id}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    className="flex w-[85%] shrink-0 snap-center md:w-auto"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${badgeClass}`}
+                    <StaggerItem className="flex w-full">
+                      <motion.article
+                        whileHover={prefersReduced ? undefined : { y: -5 }}
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className={`flex w-full flex-col overflow-hidden rounded-3xl transition-shadow ${
+                          isSelected
+                            ? "bg-white ring-2 ring-amber-500 shadow-[0_18px_45px_rgba(245,158,11,0.14)]"
+                            : isHighlighted
+                            ? "bg-white ring-1 ring-emerald-900/20 shadow-[0_14px_40px_rgba(6,78,59,0.09)] hover:shadow-[0_20px_50px_rgba(6,78,59,0.14)]"
+                            : "bg-white ring-1 ring-slate-200/80 shadow-[0_10px_30px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]"
+                        }`}
                       >
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        {pkg.badge}
-                      </span>
-                      {isSelected && (
-                        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-                          Terpilih
-                        </span>
-                      )}
-                    </div>
-
-                    <h3
-                      className={`mt-5 font-serif text-2xl font-bold leading-snug ${
-                        isHighlighted ? "text-white" : "text-slate-900"
-                      }`}
-                    >
-                      {pkg.name}
-                    </h3>
-
-                    <div className="mt-5">
-                      {pkg.priceSubLabel && (
-                        <p
-                          className={`text-xs font-semibold ${
-                            isHighlighted ? "text-emerald-200/90" : "text-slate-500"
+                        {/* Header Kartu Minimalis */}
+                        <div
+                          className={`p-7 pb-6 ${
+                            isHighlighted
+                              ? "bg-gradient-to-br from-emerald-950 to-emerald-900 text-white"
+                              : "bg-white text-slate-900 border-b border-slate-100"
                           }`}
                         >
-                          {pkg.priceSubLabel}
-                        </p>
-                      )}
-                      <p
-                        className={`mt-1 text-3xl font-extrabold tracking-tight ${
-                          isHighlighted ? "text-amber-400" : "text-emerald-900"
-                        }`}
-                      >
-                        {pkg.priceDisplay}
-                      </p>
-                    </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${badgeClass}`}
+                            >
+                              <Sparkles
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              {pkg.badge}
+                            </span>
+                            {isSelected && (
+                              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                                Terpilih
+                              </span>
+                            )}
+                          </div>
+
+                          <h3
+                            className={`mt-5 font-serif text-2xl font-bold leading-snug ${
+                              isHighlighted ? "text-white" : "text-slate-900"
+                            }`}
+                          >
+                            {pkg.name}
+                          </h3>
+
+                          <div className="mt-5">
+                            {pkg.priceSubLabel && (
+                              <p
+                                className={`text-xs font-semibold ${
+                                  isHighlighted
+                                    ? "text-emerald-200/90"
+                                    : "text-slate-500"
+                                }`}
+                              >
+                                {pkg.priceSubLabel}
+                              </p>
+                            )}
+                            <p
+                              className={`mt-1 text-3xl font-extrabold tracking-tight ${
+                                isHighlighted
+                                  ? "text-amber-400"
+                                  : "text-emerald-900"
+                              }`}
+                            >
+                              {pkg.harga_tampil ?? pkg.priceDisplay}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Isi Ringkas Kartu (Jadwal, Maskapai, 2-3 Sorotan Utama) */}
+                        <div className="flex flex-1 flex-col p-7 pt-6">
+                          <dl className="space-y-3 border-b border-slate-100 pb-5 text-sm">
+                            <div className="flex items-center justify-between gap-3">
+                              <dt className="inline-flex items-center gap-2 text-slate-500">
+                                {pkg.category === "haji" ? (
+                                  <Clock
+                                    className="h-4 w-4 text-emerald-800 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <CalendarDays
+                                    className="h-4 w-4 text-emerald-800 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {pkg.scheduleOrWaitLabel}
+                              </dt>
+                              <dd className="font-bold text-slate-900 text-right">
+                                {pkg.scheduleOrWaitValue}
+                              </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                              <dt className="inline-flex items-center gap-2 text-slate-500">
+                                <Plane
+                                  className="h-4 w-4 text-emerald-800 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                Maskapai / Jalur
+                              </dt>
+                              <dd className="font-bold text-slate-900 text-right">
+                                {pkg.airline}
+                              </dd>
+                            </div>
+                          </dl>
+
+                          <ul className="mt-5 flex-1 space-y-3 text-sm sm:text-base text-slate-600">
+                            {pkg.highlights.slice(0, 3).map((item) => (
+                              <li key={item} className="flex items-start gap-2.5">
+                                <CheckCircle2
+                                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                                  aria-hidden="true"
+                                />
+                                <span className="leading-snug">{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {/* Aksi Kartu: Pilih Paket + Modal Rincian */}
+                          <div className="mt-7 space-y-2.5">
+                            <MotionButton
+                              type="button"
+                              onClick={() => onSelectPackage(pkg)}
+                              className={`flex min-h-13 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-extrabold transition-colors cursor-pointer ${
+                                isHighlighted
+                                  ? "bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-sm"
+                                  : "bg-emerald-900 text-white hover:bg-emerald-800"
+                              }`}
+                            >
+                              <span>Pilih Paket Ini</span>
+                              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                            </MotionButton>
+
+                            <button
+                              type="button"
+                              onClick={() => setDetailPkg(pkg)}
+                              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-emerald-900 transition-colors hover:bg-emerald-50 cursor-pointer"
+                            >
+                              <ListChecks
+                                className="h-4 w-4 text-amber-600"
+                                aria-hidden="true"
+                              />
+                              <span>Lihat Rincian Paket</span>
+                            </button>
+                          </div>
+                        </div>
+                      </motion.article>
+                    </StaggerItem>
                   </div>
+                );
+              })}
+            </motion.div>
 
-                  {/* Isi Ringkas Kartu (Jadwal, Maskapai, 2-3 Sorotan Utama) */}
-                  <div className="flex flex-1 flex-col p-7 pt-6">
-                    <dl className="space-y-3 border-b border-slate-100 pb-5 text-sm">
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="inline-flex items-center gap-2 text-slate-500">
-                          {pkg.category === "haji" ? (
-                            <Clock
-                              className="h-4 w-4 text-emerald-800 shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <CalendarDays
-                              className="h-4 w-4 text-emerald-800 shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          {pkg.scheduleOrWaitLabel}
-                        </dt>
-                        <dd className="font-bold text-slate-900 text-right">
-                          {pkg.scheduleOrWaitValue}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="inline-flex items-center gap-2 text-slate-500">
-                          <Plane
-                            className="h-4 w-4 text-emerald-800 shrink-0"
-                            aria-hidden="true"
-                          />
-                          Maskapai / Jalur
-                        </dt>
-                        <dd className="font-bold text-slate-900 text-right">
-                          {pkg.airline}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <ul className="mt-5 flex-1 space-y-3 text-sm sm:text-base text-slate-600">
-                      {pkg.highlights.slice(0, 3).map((item) => (
-                        <li key={item} className="flex items-start gap-2.5">
-                          <CheckCircle2
-                            className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
-                            aria-hidden="true"
-                          />
-                          <span className="leading-snug">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Aksi Kartu: Modal Rincian + Pilih Paket */}
-                    <div className="mt-7 space-y-2.5">
-                      <MotionButton
-                        type="button"
-                        onClick={() => onSelectPackage(pkg)}
-                        className={`flex min-h-13 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-extrabold transition-colors cursor-pointer ${
-                          isHighlighted
-                            ? "bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-sm"
-                            : "bg-emerald-900 text-white hover:bg-emerald-800"
+            {/* Indikator Titik Aktif (Dot Indicator) khusus layar HP */}
+            {packages.length > 1 && (
+              <div
+                className="mt-2 flex items-center justify-center gap-2 md:hidden"
+                aria-label="Navigasi kartu paket"
+              >
+                {packages.map((pkg, idx) => {
+                  const isActive = idx === activeSlideIndex;
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => scrollToSlide(idx)}
+                      aria-label={`Lihat ${pkg.name}`}
+                      aria-current={isActive ? "true" : undefined}
+                      className="flex h-8 items-center justify-center px-1 cursor-pointer"
+                    >
+                      <span
+                        className={`block h-2.5 rounded-full transition-all duration-300 ${
+                          isActive
+                            ? "w-7 bg-emerald-900"
+                            : "w-2.5 bg-slate-300 hover:bg-slate-400"
                         }`}
-                      >
-                        <span>Pilih Paket Ini</span>
-                        <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                      </MotionButton>
-
-                      <button
-                        type="button"
-                        onClick={() => setDetailPkg(pkg)}
-                        className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-emerald-900 transition-colors hover:bg-emerald-50 cursor-pointer"
-                      >
-                        <ListChecks className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                        <span>Lihat Rincian Paket</span>
-                      </button>
-                    </div>
-                  </div>
-                </motion.article>
-              </StaggerItem>
-            );
-          })}
-          </StaggerContainer>
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -306,7 +469,7 @@ export function PackagesSection({
                 <p className="mt-1 text-sm text-emerald-100/90">
                   {detailPkg.priceSubLabel ? `${detailPkg.priceSubLabel}: ` : ""}
                   <strong className="text-amber-300">
-                    {detailPkg.priceDisplay}
+                    {detailPkg.harga_tampil ?? detailPkg.priceDisplay}
                   </strong>{" "}
                   &bull; {detailPkg.airline}
                 </p>
@@ -391,7 +554,10 @@ export function PackagesSection({
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-900 px-6 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-800 cursor-pointer"
               >
                 <span>Pilih Paket Ini &amp; Lanjut ke Form</span>
-                <ArrowRight className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 text-amber-400"
+                  aria-hidden="true"
+                />
               </MotionButton>
             </div>
           </div>
