@@ -49,60 +49,71 @@ export function HeroSection({
           <div className="h-full w-full bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.22),_transparent_55%),linear-gradient(135deg,#022c22_0%,#064e3b_55%,#022c22_100%)]" />
         )}
 
-        {/* Dark Emerald Gradient Overlay untuk kontras teks putih & emas yang mewah */}
-        <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/85 via-emerald-950/75 to-emerald-950/90" />
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/70 via-transparent to-emerald-950/40" />
+        {/* Dark Emerald Gradient Overlay: lebih lembut di tengah agar siluet Masjidil Haram tetap terasa elegan di HP */}
+        <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-emerald-950/60 to-emerald-950/88" />
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/55 via-emerald-950/15 to-emerald-950/30" />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-36 sm:px-6 sm:pb-24 sm:pt-44 lg:pb-28 lg:pt-48">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+      <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-28 sm:px-6 sm:pb-24 sm:pt-42 lg:pb-28 lg:pt-48">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
           {/* Kolom Kiri — Headline & CTA Utama */}
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: LUXURY_EASE }}
-            className="lg:col-span-7 space-y-7"
+            className="lg:col-span-7 space-y-5 md:space-y-7"
           >
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-emerald-950/60 px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-wide text-amber-200 backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-emerald-950/55 font-semibold tracking-wide text-emerald-100/95 backdrop-blur-md ${
+                  activeReferralLabel
+                    ? "px-3 py-1 text-xs"
+                    : "px-3.5 py-1.5 text-xs sm:text-sm"
+                }`}
+              >
                 <MapPin
                   className="h-3.5 w-3.5 text-amber-400 shrink-0"
                   aria-hidden="true"
                 />
-                Watampone, Kabupaten Bone &bull; Sulawesi Selatan
+                <span className="sm:hidden">Watampone, Kab. Bone</span>
+                <span className="hidden sm:inline">
+                  Watampone, Kabupaten Bone &bull; Sulawesi Selatan
+                </span>
               </span>
 
               {activeReferralLabel && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-1.5 text-xs sm:text-sm font-bold text-slate-950 shadow-sm">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Direkomendasikan oleh Mitra: {activeReferralLabel}
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 backdrop-blur-md">
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">Mitra: {activeReferralLabel}</span>
                 </span>
               )}
             </div>
 
-            <div className="space-y-5">
-              <h1 className="font-serif text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+            <div className="space-y-4 md:space-y-5">
+              <h1 className="font-serif text-[28px] sm:text-4xl md:text-5xl lg:text-[3.35rem] font-bold leading-[1.18] tracking-tight text-white">
                 Perjalanan Suci Lebih Tenang,{" "}
                 <span className="text-amber-400">
                   Berangkat Terbimbing dari Kabupaten Bone
                 </span>
               </h1>
-              <p className="max-w-xl text-base leading-relaxed text-emerald-50/90 sm:text-lg">
+              <p className="max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-emerald-50/90">
+                Pendampingan Umrah &amp; Haji Khusus terpercaya bersama{" "}
                 <strong className="font-semibold text-white">
-                  {COMPANY_INFO.legalName} (MK Tour &amp; Travel)
+                  {COMPANY_INFO.legalName}
                 </strong>{" "}
-                mendampingi langkah ibadah Umrah dan Haji Khusus keluarga Anda
-                mulai dari kantor Jl. Majang No.2 Macege, manasik di Watampone,
-                hingga Tanah Suci.
+                &mdash; manasik di Watampone hingga Tanah Suci.
               </p>
             </div>
 
-            {/* Dua Tombol CTA Utama */}
-            <div className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:items-center">
+            {/* Dua Tombol CTA Utama — Tombol kuning eksklusif untuk CTA WhatsApp */}
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-3.5 md:pt-2">
               <MotionButton
                 type="button"
                 onClick={onClickWhatsappCta}
-                className="inline-flex min-h-14 w-full sm:w-auto items-center justify-center gap-2.5 rounded-full bg-amber-500 px-7 py-3.5 text-base font-extrabold text-slate-950 shadow-[0_12px_30px_rgba(245,158,11,0.28)] transition-colors hover:bg-amber-400 cursor-pointer"
+                className="inline-flex min-h-12 md:min-h-14 w-full sm:w-auto items-center justify-center gap-2.5 rounded-full bg-amber-500 px-6 md:px-7 py-3.5 text-sm md:text-base font-extrabold text-slate-950 shadow-[0_12px_30px_rgba(245,158,11,0.28)] transition-colors hover:bg-amber-400 cursor-pointer"
               >
                 <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>Amankan Seat via WhatsApp</span>
@@ -111,7 +122,7 @@ export function HeroSection({
               <MotionButton
                 type="button"
                 onClick={onClickCalculatorCta}
-                className="inline-flex min-h-14 w-full sm:w-auto items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 text-base font-bold text-white backdrop-blur-md transition-colors hover:bg-white/20 hover:border-amber-300/60 cursor-pointer"
+                className="inline-flex min-h-12 md:min-h-14 w-full sm:w-auto items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-6 md:px-7 py-3.5 text-sm md:text-base font-bold text-white backdrop-blur-md transition-colors hover:bg-white/20 hover:border-amber-300/60 cursor-pointer"
               >
                 <Calculator
                   className="h-5 w-5 text-amber-400 shrink-0"

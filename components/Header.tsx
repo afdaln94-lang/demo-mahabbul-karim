@@ -40,14 +40,19 @@ export function Header({
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 w-full transition-all duration-300">
-      {/* Strip tipis demo di paling atas */}
+      {/* Strip tipis demo di paling atas — selalu 1 baris rapi di HP */}
       <div className="bg-slate-950/95 text-amber-300/95 border-b border-amber-500/20 px-3 py-1.5 text-center text-[11px] sm:text-xs font-medium tracking-wide">
-        <div className="mx-auto flex max-w-6xl items-center justify-center gap-1.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-center gap-1.5 truncate">
           <ShieldCheck
             className="h-3.5 w-3.5 shrink-0 text-amber-400"
             aria-hidden="true"
           />
-          <span>{COMPANY_INFO.demoBannerText}</span>
+          <span className="truncate sm:hidden">
+            Prototipe Demo &bull; PT Mahabbul Karim
+          </span>
+          <span className="hidden truncate sm:inline">
+            {COMPANY_INFO.demoBannerText}
+          </span>
         </div>
       </div>
 
