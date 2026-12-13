@@ -9,16 +9,16 @@ interface BrandLogoProps {
 }
 
 /**
- * Komponen Logo MK Tour & Travel (PT Mahabbul Karim).
- * Otomatis menampilkan `/images/logo-mk.png` jika file tersedia di folder `public/images/`,
- * dan jatuh kembali (fallback) secara mulus ke monogram teks "MK" bila gambar belum dimasukkan.
+ * Komponen Logo Resmi MK Tour & Travel (PT Mahabbul Karim).
+ * Menampilkan gambar resmi `/images/logo-mk.jpg` dengan sudut membulat halus,
+ * serta fallback otomatis ke monogram teks "MK" jika gambar gagal dimuat.
  */
 export function BrandLogo({ variant = "light", href = "/" }: BrandLogoProps) {
   const [logoImgError, setLogoImgError] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const isDarkSurface = variant === "dark";
 
-  // Tangkap kasus 404 yang terjadi sebelum hidrasi React selesai (SSR)
+  // Tangkap kasus error gambar yang terjadi sebelum hidrasi React selesai (SSR)
   useEffect(() => {
     const img = imgRef.current;
     if (img && img.complete && img.naturalWidth === 0) {
@@ -32,20 +32,20 @@ export function BrandLogo({ variant = "light", href = "/" }: BrandLogoProps) {
       className="group inline-flex min-w-0 items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
       aria-label="PT Mahabbul Karim — MK Tour & Travel, kembali ke beranda"
     >
-      {/* Slot gambar resmi /images/logo-mk.png dengan fallback monogram MK */}
+      {/* Logo resmi /images/logo-mk.jpg dengan sudut membulat halus */}
       <div
         className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-transform duration-300 group-hover:scale-[1.03] ${
           isDarkSurface
-            ? "bg-slate-950/90 border-amber-400/60 shadow-sm"
-            : "bg-slate-900 border-amber-500/80 shadow-sm"
+            ? "bg-slate-950 border-amber-400/60 shadow-sm"
+            : "bg-slate-900 border-amber-500/75 shadow-sm"
         }`}
       >
         {!logoImgError ? (
           <img
             ref={imgRef}
-            src="/images/logo-mk.png"
-            alt="Logo PT Mahabbul Karim - MK Tour & Travel"
-            className="h-full w-full object-contain p-1"
+            src="/images/logo-mk.jpg"
+            alt="Logo Resmi PT Mahabbul Karim — MK Tour & Travel"
+            className="h-full w-full object-cover"
             onError={() => setLogoImgError(true)}
           />
         ) : (
