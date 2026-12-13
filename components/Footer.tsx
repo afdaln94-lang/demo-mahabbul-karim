@@ -134,6 +134,12 @@ export function Footer() {
             >
               Portal Agen (/agen)
             </Link>
+            <Link
+              href="/admin"
+              className="text-slate-400 transition-colors hover:text-amber-300"
+            >
+              Admin
+            </Link>
           </div>
         </div>
       </div>

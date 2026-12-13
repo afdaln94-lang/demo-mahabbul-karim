@@ -1,10 +1,9 @@
 "use client";
 
 import { ArrowRight, Calculator, CalendarClock, PiggyBank } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   formatRupiah,
-  PACKAGES,
   SAVINGS_CALCULATOR_CONFIG,
   TravelPackage,
 } from "@/lib/mockData";
@@ -15,6 +14,7 @@ import {
 } from "./MotionPrimitives";
 
 interface SavingsCalculatorProps {
+  packages: TravelPackage[];
   onApplyPackageToForm: (pkg: TravelPackage) => void;
 }
 
@@ -34,24 +34,35 @@ const MONTH_NAMES_ID = [
 ];
 
 export function SavingsCalculator({
+  packages,
   onApplyPackageToForm,
 }: SavingsCalculatorProps) {
   const eligiblePackages = useMemo(
-    () => PACKAGES.filter((p) => p.eligibleForSavingsCalc && p.numericPriceIdr),
-    []
+    () => packages.filter((p) => p.eligibleForSavingsCalc && p.numericPriceIdr),
+    [packages]
   );
 
   const [selectedPkgId, setSelectedPkgId] = useState<string>(
-    SAVINGS_CALCULATOR_CONFIG.defaultPackageId
+    eligiblePackages[0]?.id ?? SAVINGS_CALCULATOR_CONFIG.defaultPackageId
   );
   const [monthlySaving, setMonthlySaving] = useState<number>(
     SAVINGS_CALCULATOR_CONFIG.defaultMonthlyIdr
   );
 
-  const selectedPkg =
-    eligiblePackages.find((p) => p.id === selectedPkgId) ?? eligiblePackages[0];
+  useEffect(() => {
+    if (
+      eligiblePackages.length > 0 &&
+      !eligiblePackages.some((p) => p.id === selectedPkgId)
+    ) {
+      setSelectedPkgId(eligiblePackages[0].id);
+    }
+  }, [eligiblePackages, selectedPkgId]);
 
-  const targetPrice = selectedPkg.numericPriceIdr ?? 36900000;
+  const selectedPkg =
+    eligiblePackages.find((p) => p.id === selectedPkgId) ??
+    eligiblePackages[0];
+
+  const targetPrice = selectedPkg?.numericPriceIdr ?? 36900000;
 
   const calculation = useMemo(() => {
     const safeMonthly = Math.max(
@@ -117,7 +128,7 @@ export function SavingsCalculator({
                 </legend>
                 <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {eligiblePackages.map((pkg) => {
-                    const active = pkg.id === selectedPkg.id;
+                    const active = pkg.id === selectedPkg?.id;
                     return (
                       <label
                         key={pkg.id}
@@ -141,9 +152,9 @@ export function SavingsCalculator({
                         <span className="mt-1 text-lg font-extrabold text-emerald-900">
                           {formatRupiah(pkg.numericPriceIdr ?? 0)}
                         </span>
-                        {pkg.id === "umrah-ramadhan" && (
+                        {pkg.name.toLowerCase().includes("ramadhan") && (
                           <span className="mt-0.5 text-xs text-slate-500">
-                            Harga simulasi demo
+                            Estimasi / harga simulasi
                           </span>
                         )}
                       </label>
@@ -234,7 +245,7 @@ export function SavingsCalculator({
                     Target Paket Dipilih
                   </p>
                   <p className="mt-1 text-base font-bold text-white">
-                    {selectedPkg.name}
+                    {selectedPkg?.name ?? "Paket Umrah"}
                   </p>
                   <AnimatedValue
                     valueKey={targetPrice}
@@ -292,7 +303,8 @@ export function SavingsCalculator({
               <div className="mt-8 pt-2">
                 <MotionButton
                   type="button"
-                  onClick={() => onApplyPackageToForm(selectedPkg)}
+                  disabled={!selectedPkg}
+                  onClick={() => selectedPkg && onApplyPackageToForm(selectedPkg)}
                   className="flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-base font-extrabold text-slate-950 shadow-lg shadow-slate-950/20 transition-colors hover:bg-amber-400 cursor-pointer"
                 >
                   <span>Konsultasi Paket Ini</span>

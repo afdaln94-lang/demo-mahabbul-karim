@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   Info,
+  Loader2,
   MessageCircle,
   Send,
   UserCheck,
@@ -15,17 +16,14 @@ import { FormEvent, useState } from "react";
 import {
   BONE_DISTRICTS_SUGGESTIONS,
   COMPANY_INFO,
-  LeadRecord,
-  PACKAGES,
+  TravelPackage,
 } from "@/lib/mockData";
-import {
-  appendLocalDemoLead,
-  generateBookingCode,
-  StoredReferral,
-} from "@/lib/storage";
+import { generateBookingCode, StoredReferral } from "@/lib/storage";
+import { supabase } from "@/lib/supabase";
 import { FadeInSection, MotionButton } from "./MotionPrimitives";
 
 interface PreWhatsappFormProps {
+  packages: TravelPackage[];
   selectedPackageId: string;
   onChangePackageId: (packageId: string) => void;
   activeReferral: StoredReferral | null;
@@ -33,12 +31,18 @@ interface PreWhatsappFormProps {
 }
 
 interface SubmittedResult {
-  lead: LeadRecord;
+  bookingCode: string;
+  fullName: string;
+  packageName: string;
   whatsappMessage: string;
   whatsappUrl: string;
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function PreWhatsappForm({
+  packages,
   selectedPackageId,
   onChangePackageId,
   activeReferral,
@@ -53,11 +57,13 @@ export function PreWhatsappForm({
     origin: boolean;
   }>({ fullName: false, whatsapp: false, origin: false });
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<SubmittedResult | null>(null);
   const [copiedMessage, setCopiedMessage] = useState(false);
 
   const selectedPackage =
-    PACKAGES.find((p) => p.id === selectedPackageId) ?? PACKAGES[0];
+    packages.find((p) => p.id === selectedPackageId) ?? packages[0];
 
   const isNameInvalid = fullName.trim().length < 3;
   const cleanedDigits = whatsapp.replace(/\D/g, "");
@@ -70,64 +76,88 @@ export function PreWhatsappForm({
     (touched.whatsapp || submitAttempted) && isWhatsappInvalid;
   const showOriginError = (touched.origin || submitAttempted) && isOriginInvalid;
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitAttempted(true);
+    setSubmitError(null);
 
-    if (isNameInvalid || isWhatsappInvalid || isOriginInvalid) {
+    if (
+      isNameInvalid ||
+      isWhatsappInvalid ||
+      isOriginInvalid ||
+      !selectedPackage
+    ) {
       return;
     }
 
-    const bookingCode = generateBookingCode();
-    const referralCode = activeReferral?.code ?? "LANGSUNG";
-    const referralAgentName = activeReferral
-      ? activeReferral.agentName !== activeReferral.code
-        ? `${activeReferral.agentName} (${activeReferral.code})`
-        : activeReferral.code
-      : "Pendaftaran Langsung Website";
+    setSubmitting(true);
 
-    const newLead: LeadRecord = {
-      id: `lead-local-${Date.now()}`,
-      bookingCode,
-      fullName: fullName.trim(),
-      whatsapp: whatsapp.trim(),
-      origin: origin.trim(),
-      packageId: selectedPackage.id,
-      packageName: selectedPackage.name,
-      referralCode,
-      referralAgentName: activeReferral?.agentName ?? "Langsung",
-      createdAt: new Date().toISOString(),
-      status: "Baru (Form Demo)",
-      estimatedCommissionIdr: selectedPackage.estimatedCommissionIdr,
-      isFromLocalDemo: true,
-    };
+    try {
+      const bookingCode = generateBookingCode();
+      const referralLabel = activeReferral
+        ? activeReferral.agentName !== activeReferral.code
+          ? `${activeReferral.agentName} (${activeReferral.code})`
+          : activeReferral.code
+        : "Pendaftaran Langsung Website";
 
-    appendLocalDemoLead(newLead);
+      const { error } = await supabase.from("jamaah").insert({
+        kode_booking: bookingCode,
+        nama_lengkap: fullName.trim(),
+        no_wa: whatsapp.trim(),
+        paket_id: UUID_REGEX.test(selectedPackage.id)
+          ? selectedPackage.id
+          : null,
+        nama_paket: selectedPackage.name,
+        agen_id:
+          activeReferral?.agenId && UUID_REGEX.test(activeReferral.agenId)
+            ? activeReferral.agenId
+            : null,
+        kode_agen: activeReferral?.code ?? null,
+        status: "Baru",
+        catatan: `Asal: ${origin.trim()}`,
+      });
 
-    const whatsappMessage = [
-      `Assalamu'alaikum Admin PT Mahabbul Karim (MK Tour & Travel),`,
-      ``,
-      `Saya ingin konsultasi & amankan seat dengan data berikut:`,
-      `• Kode Booking Demo: ${bookingCode}`,
-      `• Nama Lengkap: ${newLead.fullName}`,
-      `• No. WhatsApp: ${newLead.whatsapp}`,
-      `• Asal Kecamatan / Kota: ${newLead.origin}`,
-      `• Pilihan Paket: ${selectedPackage.name}`,
-      `• Kode Mitra / Agen: ${referralAgentName}`,
-      ``,
-      `Mohon informasi ketersediaan seat & langkah pendaftarannya. Terima kasih.`,
-    ].join("\n");
+      if (error) {
+        throw new Error(error.message);
+      }
 
-    const whatsappUrl = `https://wa.me/${COMPANY_INFO.demoTesterWhatsappNumber}?text=${encodeURIComponent(
-      whatsappMessage
-    )}`;
+      const whatsappMessage = [
+        `Assalamu'alaikum Admin PT Mahabbul Karim (MK Tour & Travel),`,
+        ``,
+        `Saya ingin konsultasi & amankan seat dengan data berikut:`,
+        `• Kode Booking: ${bookingCode}`,
+        `• Nama Lengkap: ${fullName.trim()}`,
+        `• No. WhatsApp: ${whatsapp.trim()}`,
+        `• Asal Kecamatan / Kota: ${origin.trim()}`,
+        `• Pilihan Paket: ${selectedPackage.name}`,
+        `• Kode Mitra / Agen: ${referralLabel}`,
+        ``,
+        `Mohon informasi ketersediaan seat & langkah pendaftarannya. Terima kasih.`,
+      ].join("\n");
 
-    setResult({
-      lead: newLead,
-      whatsappMessage,
-      whatsappUrl,
-    });
-    setCopiedMessage(false);
+      const whatsappUrl = `https://wa.me/${COMPANY_INFO.demoTesterWhatsappNumber}?text=${encodeURIComponent(
+        whatsappMessage
+      )}`;
+
+      setResult({
+        bookingCode,
+        fullName: fullName.trim(),
+        packageName: selectedPackage.name,
+        whatsappMessage,
+        whatsappUrl,
+      });
+      setCopiedMessage(false);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal menyimpan pendaftaran ke database.";
+      setSubmitError(
+        `Maaf, pendaftaran belum berhasil tersimpan (${msg}). Silakan coba lagi beberapa saat.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function handleCopyPreview() {
@@ -165,16 +195,9 @@ export function PreWhatsappForm({
               </h2>
               <p className="mt-4 text-base leading-relaxed text-slate-600">
                 Isi data singkat untuk memperoleh{" "}
-                <strong className="text-slate-800">Kode Booking Demo</strong>{" "}
-                dan pesan WhatsApp otomatis. Pendaftaran juga langsung tercatat
-                di{" "}
-                <a
-                  href="/agen"
-                  className="font-bold text-emerald-900 underline decoration-amber-500 underline-offset-4 hover:text-emerald-700"
-                >
-                  Portal Agen (/agen)
-                </a>
-                .
+                <strong className="text-slate-800">Kode Booking Resmi</strong>{" "}
+                yang langsung tersimpan di sistem PT Mahabbul Karim serta pesan
+                WhatsApp otomatis untuk tim Admin MK.
               </p>
             </div>
 
@@ -192,15 +215,15 @@ export function PreWhatsappForm({
                       </p>
                       <p className="mt-1 text-xs leading-relaxed text-amber-900/90">
                         Tersimpan otomatis di perangkat ini selama 30 hari agar
-                        kredit ujrah mitra tercatat akurat.
+                        pencatatan ujrah mitra terhubung akurat di sistem.
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={onClearReferral}
-                    aria-label="Hapus kode mitra demo"
-                    title="Hapus kode mitra (uji coba demo)"
+                    aria-label="Hapus kode mitra"
+                    title="Hapus kode mitra"
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-amber-800 hover:bg-amber-200/70 cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -224,7 +247,8 @@ export function PreWhatsappForm({
                   <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-900">
                     ?ref=UST-AHMAD
                   </code>{" "}
-                  di URL untuk menguji rekomendasi mitra.
+                  di URL untuk menguji rekomendasi mitra yang terhubung ke
+                  database.
                 </p>
               </div>
             )}
@@ -236,14 +260,15 @@ export function PreWhatsappForm({
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <p className="font-bold">Catatan Mode Presentasi / Demo</p>
+                  <p className="font-bold">Catatan Nomor WhatsApp Presentasi</p>
                   <p className="text-xs leading-relaxed text-emerald-900">
-                    Tombol WhatsApp pada demo ini diarahkan ke nomor WA tester{" "}
+                    Tombol WhatsApp pada versi uji coba ini diarahkan ke nomor
+                    WA tester{" "}
                     <strong className="font-mono">
                       {COMPANY_INFO.demoTesterWhatsappNumber}
-                    </strong>{" "}
-                    untuk keperluan simulasi presentasi. Saat sudah live, nomor
-                    tujuan akan menggunakan WA Admin MK{" "}
+                    </strong>
+                    . Saat tayang penuh, tujuan WA dapat dialihkan ke nomor
+                    Admin MK{" "}
                     <strong>{COMPANY_INFO.liveAdminWhatsappDisplay}</strong>.
                   </p>
                 </div>
@@ -426,7 +451,7 @@ export function PreWhatsappForm({
                   aria-describedby="jamaah-package-hint"
                   className="mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base font-semibold text-slate-900 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
                 >
-                  {PACKAGES.map((pkg) => (
+                  {packages.map((pkg) => (
                     <option key={pkg.id} value={pkg.id}>
                       {pkg.name} — {pkg.priceDisplay}
                     </option>
@@ -434,12 +459,32 @@ export function PreWhatsappForm({
                 </select>
               </div>
 
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-800 ring-1 ring-red-200"
+                >
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
               <MotionButton
                 type="submit"
-                className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-emerald-900 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_12px_30px_rgba(6,78,59,0.2)] transition-colors hover:bg-emerald-800 cursor-pointer"
+                disabled={submitting || packages.length === 0}
+                className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-emerald-900 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_12px_30px_rgba(6,78,59,0.2)] transition-colors hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
               >
-                <Send className="h-5 w-5 text-amber-400" aria-hidden="true" />
-                <span>Buat Kode Booking &amp; Pratinjau WhatsApp</span>
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin text-amber-400" aria-hidden="true" />
+                    <span>Menyimpan Data Pendaftaran...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-5 w-5 text-amber-400" aria-hidden="true" />
+                    <span>Buat Kode Booking &amp; Pratinjau WhatsApp</span>
+                  </>
+                )}
               </MotionButton>
             </form>
 
@@ -456,24 +501,19 @@ export function PreWhatsappForm({
                       aria-hidden="true"
                     />
                     <h3 className="text-lg font-extrabold">
-                      Pendaftaran Demo Tercatat!
+                      Pendaftaran Tersimpan di Sistem!
                     </h3>
                   </div>
                   <span className="rounded-full bg-slate-900 px-3.5 py-1.5 font-mono text-sm font-extrabold text-amber-400">
-                    {result.lead.bookingCode}
+                    {result.bookingCode}
                   </span>
                 </div>
 
                 <p className="text-sm text-emerald-900">
-                  Data calon jamaah tersimpan di browser ini dan langsung muncul
-                  di tabel{" "}
-                  <a
-                    href="/agen"
-                    className="font-bold underline hover:text-emerald-700"
-                  >
-                    Portal Agen (/agen)
-                  </a>
-                  . Berikut pratinjau pesan WhatsApp Anda:
+                  Data calon jamaah <strong>{result.fullName}</strong> untuk{" "}
+                  <strong>{result.packageName}</strong> telah tercatat permanen
+                  di database PT Mahabbul Karim. Silakan lanjutkan konfirmasi ke
+                  WhatsApp:
                 </p>
 
                 <div className="rounded-2xl bg-white p-5 ring-1 ring-emerald-900/10">
@@ -502,18 +542,16 @@ export function PreWhatsappForm({
                   className="flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-base font-extrabold text-slate-950 shadow-sm transition-colors hover:bg-amber-400"
                 >
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  <span>Buka WhatsApp (Nomor Demo)</span>
+                  <span>Buka WhatsApp Sekarang</span>
                 </a>
 
                 <p className="text-xs leading-relaxed text-slate-600">
-                  *Tautan WA mengarah ke nomor WA tester demo{" "}
+                  *Tautan WA diarahkan ke nomor WA tester{" "}
                   <code className="font-mono font-semibold text-slate-900">
                     {COMPANY_INFO.demoTesterWhatsappNumber}
                   </code>
-                  . Saat tayang resmi (live), tautan dapat dialihkan ke nomor
-                  Admin MK{" "}
-                  <strong>{COMPANY_INFO.liveAdminWhatsappDisplay}</strong> di{" "}
-                  <code className="font-mono">lib/mockData.ts</code>.
+                  . Nomor Admin MK resmi di footer tetap{" "}
+                  <strong>{COMPANY_INFO.liveAdminWhatsappDisplay}</strong>.
                 </p>
               </div>
             )}

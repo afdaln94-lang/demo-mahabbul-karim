@@ -13,13 +13,14 @@ import {
   Video,
 } from "lucide-react";
 import { useState } from "react";
-import { COMPANY_INFO, TRUST_BADGES } from "@/lib/mockData";
+import { COMPANY_INFO, TravelPackage, TRUST_BADGES } from "@/lib/mockData";
 import { MotionButton } from "./MotionPrimitives";
 
 interface HeroSectionProps {
   onClickWhatsappCta: () => void;
   onClickCalculatorCta: () => void;
   activeReferralLabel?: string | null;
+  featuredPackage?: TravelPackage;
 }
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -28,6 +29,7 @@ export function HeroSection({
   onClickWhatsappCta,
   onClickCalculatorCta,
   activeReferralLabel,
+  featuredPackage,
 }: HeroSectionProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const prefersReduced = useReducedMotion();
@@ -134,11 +136,11 @@ export function HeroSection({
                     Keberangkatan Terdekat
                   </p>
                   <h2 className="mt-1.5 font-serif text-2xl font-bold text-white">
-                    Paket Umrah Januari 2027
+                    {featuredPackage?.name ?? "Paket Umrah Januari 2027"}
                   </h2>
                 </div>
                 <span className="shrink-0 rounded-full bg-amber-500/95 px-3 py-1 text-xs font-extrabold text-slate-950">
-                  Seat Terbatas
+                  {featuredPackage?.badge ?? "Seat Terbatas"}
                 </span>
               </div>
 
@@ -148,7 +150,7 @@ export function HeroSection({
                     Mulai dari
                   </p>
                   <p className="mt-0.5 text-3xl font-extrabold tracking-tight text-amber-400">
-                    Rp 36.900.000
+                    {featuredPackage?.priceDisplay ?? "Rp 36.900.000"}
                   </p>
                 </div>
                 <div className="text-right text-sm text-emerald-50/90 space-y-1">
@@ -157,9 +159,11 @@ export function HeroSection({
                       className="h-4 w-4 text-amber-400"
                       aria-hidden="true"
                     />
-                    12 Jan 2027
+                    {featuredPackage?.scheduleOrWaitValue ?? "12 Januari 2027"}
                   </p>
-                  <p className="text-xs text-emerald-200/80">Maskapai Lion Air</p>
+                  <p className="text-xs text-emerald-200/80">
+                    {featuredPackage?.airline ?? "Lion Air"}
+                  </p>
                 </div>
               </div>
 

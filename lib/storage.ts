@@ -1,25 +1,28 @@
-import {
-  DEMO_AGENT,
-  KNOWN_DEMO_AGENTS,
-  LeadRecord,
-} from "./mockData";
-
-const REFERRAL_STORAGE_KEY = "mk_travel_referral_v1";
-const LEADS_STORAGE_KEY = "mk_travel_demo_leads_v1";
-const CLICKS_STORAGE_KEY = "mk_travel_referral_clicks_v1";
-const AGENT_SESSION_KEY = "mk_travel_demo_agent_logged_in_v1";
+const REFERRAL_STORAGE_KEY = "mk_travel_referral_v2";
+const SESSION_CLICKED_PREFIX = "mk_travel_clicked_ref_";
+const AGENT_SESSION_STORAGE_KEY = "mk_travel_agent_session_v2";
 
 const REFERRAL_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 hari
 
 export interface StoredReferral {
+  agenId: string;
   code: string;
   agentName: string;
   capturedAt: number;
   expiresAt: number;
 }
 
+export interface StoredAgentSession {
+  id: string;
+  kode_agen: string;
+  nama_lengkap: string;
+  no_wa: string;
+}
+
 function isBrowser(): boolean {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  return (
+    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
+  );
 }
 
 export function normalizeReferralCode(raw: string): string {
@@ -30,21 +33,20 @@ export function normalizeReferralCode(raw: string): string {
     .slice(0, 32);
 }
 
-export function resolveAgentDisplayName(code: string): string {
-  const normalized = normalizeReferralCode(code);
-  if (!normalized) return "";
-  return KNOWN_DEMO_AGENTS[normalized] ?? normalized;
-}
-
-export function saveReferralCode(rawCode: string): StoredReferral | null {
+export function saveVerifiedReferral(input: {
+  agenId: string;
+  code: string;
+  agentName: string;
+}): StoredReferral | null {
   if (!isBrowser()) return null;
-  const code = normalizeReferralCode(rawCode);
+  const code = normalizeReferralCode(input.code);
   if (!code) return null;
 
   const now = Date.now();
   const payload: StoredReferral = {
+    agenId: input.agenId,
     code,
-    agentName: resolveAgentDisplayName(code),
+    agentName: input.agentName || code,
     capturedAt: now,
     expiresAt: now + REFERRAL_TTL_MS,
   };
@@ -52,7 +54,7 @@ export function saveReferralCode(rawCode: string): StoredReferral | null {
   try {
     window.localStorage.setItem(REFERRAL_STORAGE_KEY, JSON.stringify(payload));
   } catch {
-    // Abaikan error kuota/private mode di mode demo
+    // noop
   }
   return payload;
 }
@@ -83,58 +85,25 @@ export function clearActiveReferral(): void {
   }
 }
 
-export function incrementReferralClick(rawCode: string): number {
-  if (!isBrowser()) return 0;
-  const code = normalizeReferralCode(rawCode);
-  if (!code) return 0;
-
-  try {
-    const raw = window.localStorage.getItem(CLICKS_STORAGE_KEY);
-    const map: Record<string, number> = raw ? (JSON.parse(raw) as Record<string, number>) : {};
-    const nextCount = (map[code] ?? 0) + 1;
-    map[code] = nextCount;
-    window.localStorage.setItem(CLICKS_STORAGE_KEY, JSON.stringify(map));
-    return nextCount;
-  } catch {
-    return 0;
+/**
+ * Mencegah spam klik RPC increment_klik_agen: hanya mengembalikan true sekali per sesi tab browser per kode agen.
+ */
+export function markReferralClickedInSession(code: string): boolean {
+  if (typeof window === "undefined" || typeof window.sessionStorage === "undefined") {
+    return false;
   }
-}
-
-export function getExtraReferralClicks(code: string = DEMO_AGENT.code): number {
-  if (!isBrowser()) return 0;
   const normalized = normalizeReferralCode(code);
+  if (!normalized) return false;
+  const key = `${SESSION_CLICKED_PREFIX}${normalized}`;
   try {
-    const raw = window.localStorage.getItem(CLICKS_STORAGE_KEY);
-    if (!raw) return 0;
-    const map = JSON.parse(raw) as Record<string, number>;
-    return map[normalized] ?? 0;
+    if (window.sessionStorage.getItem(key) === "1") {
+      return false;
+    }
+    window.sessionStorage.setItem(key, "1");
+    return true;
   } catch {
-    return 0;
+    return false;
   }
-}
-
-export function getLocalDemoLeads(): LeadRecord[] {
-  if (!isBrowser()) return [];
-  try {
-    const raw = window.localStorage.getItem(LEADS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as LeadRecord[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-export function appendLocalDemoLead(lead: LeadRecord): LeadRecord[] {
-  if (!isBrowser()) return [lead];
-  const existing = getLocalDemoLeads();
-  const next = [lead, ...existing];
-  try {
-    window.localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // noop
-  }
-  return next;
 }
 
 export function generateBookingCode(): string {
@@ -142,34 +111,33 @@ export function generateBookingCode(): string {
   return `MK-2027-${randomDigits}`;
 }
 
-export function getDemoAgentLoggedIn(): boolean {
-  if (!isBrowser()) return false;
-  try {
-    return window.localStorage.getItem(AGENT_SESSION_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-export function setDemoAgentLoggedIn(loggedIn: boolean): void {
+export function saveAgentSession(session: StoredAgentSession): void {
   if (!isBrowser()) return;
   try {
-    if (loggedIn) {
-      window.localStorage.setItem(AGENT_SESSION_KEY, "true");
-    } else {
-      window.localStorage.removeItem(AGENT_SESSION_KEY);
-    }
+    window.localStorage.setItem(
+      AGENT_SESSION_STORAGE_KEY,
+      JSON.stringify(session)
+    );
   } catch {
     // noop
   }
 }
 
-export function resetAllDemoStorage(): void {
+export function getAgentSession(): StoredAgentSession | null {
+  if (!isBrowser()) return null;
+  try {
+    const raw = window.localStorage.getItem(AGENT_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as StoredAgentSession;
+  } catch {
+    return null;
+  }
+}
+
+export function clearAgentSession(): void {
   if (!isBrowser()) return;
   try {
-    window.localStorage.removeItem(LEADS_STORAGE_KEY);
-    window.localStorage.removeItem(CLICKS_STORAGE_KEY);
-    window.localStorage.removeItem(REFERRAL_STORAGE_KEY);
+    window.localStorage.removeItem(AGENT_SESSION_STORAGE_KEY);
   } catch {
     // noop
   }

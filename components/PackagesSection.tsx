@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { PACKAGES, TravelPackage } from "@/lib/mockData";
+import { TravelPackage } from "@/lib/mockData";
 import {
   FadeInSection,
   MotionButton,
@@ -22,11 +22,15 @@ import {
 } from "./MotionPrimitives";
 
 interface PackagesSectionProps {
+  packages: TravelPackage[];
+  loading?: boolean;
   selectedPackageId: string;
   onSelectPackage: (pkg: TravelPackage) => void;
 }
 
 export function PackagesSection({
+  packages,
+  loading = false,
   selectedPackageId,
   onSelectPackage,
 }: PackagesSectionProps) {
@@ -113,10 +117,19 @@ export function PackagesSection({
           </p>
         </FadeInSection>
 
-        <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
-          {PACKAGES.map((pkg) => {
-            const isSelected = selectedPackageId === pkg.id;
-            const isHighlighted = pkg.id === "umrah-januari-2027";
+        {packages.length === 0 && !loading ? (
+          <div className="mt-12 rounded-3xl bg-white p-10 text-center ring-1 ring-slate-200/80">
+            <p className="text-base font-semibold text-slate-600">
+              Belum ada paket aktif saat ini. Silakan hubungi Admin MK via
+              WhatsApp untuk informasi jadwal terbaru.
+            </p>
+          </div>
+        ) : (
+          <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
+            {packages.map((pkg, idx) => {
+              const isSelected = selectedPackageId === pkg.id;
+              const isHighlighted =
+                idx === 0 || pkg.badgeVariant === "amber";
 
             const badgeClass =
               pkg.badgeVariant === "amber"
@@ -265,7 +278,8 @@ export function PackagesSection({
               </StaggerItem>
             );
           })}
-        </StaggerContainer>
+          </StaggerContainer>
+        )}
       </div>
 
       {/* Native <dialog> Modal "Lihat Rincian Paket" */}
