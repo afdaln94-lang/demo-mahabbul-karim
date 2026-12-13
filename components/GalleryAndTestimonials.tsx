@@ -1,91 +1,33 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, MapPin, Quote, Star, Video } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  MapPin,
+  Quote,
+  Star,
+  Video,
+} from "lucide-react";
+import { useState } from "react";
 import {
   COMPANY_INFO,
   DEMO_TESTIMONIALS,
   GALLERY_ITEMS,
 } from "@/lib/mockData";
+import { useHorizontalCarousel } from "@/lib/useHorizontalCarousel";
 import { FadeInSection, StaggerItem } from "./MotionPrimitives";
-
-interface ScrollSnapChangeEvent extends Event {
-  snapTargetInline?: Element | null;
-}
-
-function useSnapCarousel(itemCount: number, prefersReduced: boolean | null) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller || itemCount <= 1) return;
-
-    const nodes = cardRefs.current.slice(0, itemCount);
-
-    if ("onscrollsnapchange" in HTMLElement.prototype) {
-      const onSnapChange = (event: Event) => {
-        const target = (event as ScrollSnapChangeEvent).snapTargetInline;
-        if (!target) return;
-        const idx = nodes.findIndex((el) => el === target);
-        if (idx >= 0) setActiveIndex(idx);
-      };
-
-      scroller.addEventListener("scrollsnapchange", onSnapChange);
-      return () => {
-        scroller.removeEventListener("scrollsnapchange", onSnapChange);
-      };
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        let bestIdx = -1;
-        let bestRatio = 0;
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
-            const idx = nodes.findIndex((el) => el === entry.target);
-            if (idx >= 0) {
-              bestRatio = entry.intersectionRatio;
-              bestIdx = idx;
-            }
-          }
-        }
-        if (bestIdx >= 0) setActiveIndex(bestIdx);
-      },
-      {
-        root: scroller,
-        threshold: [0.55, 0.75],
-      }
-    );
-
-    nodes.forEach((node) => {
-      if (node) observer.observe(node);
-    });
-    return () => observer.disconnect();
-  }, [itemCount]);
-
-  function scrollToIndex(index: number) {
-    const target = cardRefs.current[index];
-    if (!target) return;
-    target.scrollIntoView({
-      behavior: prefersReduced ? "auto" : "smooth",
-      inline: "center",
-      block: "nearest",
-    });
-    setActiveIndex(index);
-  }
-
-  return { activeIndex, scrollerRef, cardRefs, scrollToIndex };
-}
 
 export function GalleryAndTestimonials() {
   const [nabawiBgFailed, setNabawiBgFailed] = useState(false);
   const prefersReduced = useReducedMotion();
 
-  const galleryCarousel = useSnapCarousel(GALLERY_ITEMS.length, prefersReduced);
-  const testimonialCarousel = useSnapCarousel(
+  const galleryCarousel = useHorizontalCarousel(
+    GALLERY_ITEMS.length,
+    prefersReduced
+  );
+  const testimonialCarousel = useHorizontalCarousel(
     DEMO_TESTIMONIALS.length,
     prefersReduced
   );
@@ -109,7 +51,7 @@ export function GalleryAndTestimonials() {
         </div>
 
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <FadeInSection className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <FadeInSection className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-amber-400">
                 Dokumentasi Kegiatan Jamaah
@@ -123,16 +65,40 @@ export function GalleryAndTestimonials() {
               </p>
             </div>
 
-            <a
-              href={COMPANY_INFO.tiktokUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-md transition-colors hover:bg-amber-400"
-            >
-              <Video className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Buka TikTok {COMPANY_INFO.tiktokHandle}</span>
-              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-3 md:shrink-0">
+              <a
+                href={COMPANY_INFO.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-md transition-colors hover:bg-amber-400"
+              >
+                <Video className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>TikTok {COMPANY_INFO.tiktokHandle}</span>
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+
+              {/* Tombol Panah Kiri-Kanan Desktop */}
+              <div className="hidden md:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => galleryCarousel.scrollByCard("prev")}
+                  disabled={!galleryCarousel.canScrollPrev}
+                  aria-label="Geser galeri dokumentasi ke kiri"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 disabled:opacity-35 disabled:hover:bg-white/10 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryCarousel.scrollByCard("next")}
+                  disabled={!galleryCarousel.canScrollNext}
+                  aria-label="Geser galeri dokumentasi ke kanan"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 disabled:opacity-35 disabled:hover:bg-white/10 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </FadeInSection>
 
           <div className="mt-7 md:mt-12">
@@ -144,7 +110,7 @@ export function GalleryAndTestimonials() {
               </span>
             </div>
 
-            {/* Mobile: Horizontal Swipe Carousel (w-[78%]) | Desktop: Grid 3 Kolom */}
+            {/* Carousel Aktif di HP (w-[80%]) & Desktop (3 kartu sejajar md:w-[calc(33.333%-16px)]) */}
             <motion.div
               ref={galleryCarousel.scrollerRef}
               tabIndex={0}
@@ -163,7 +129,7 @@ export function GalleryAndTestimonials() {
                       },
                     }
               }
-              className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-4 pt-2 px-4 -mx-4 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:pt-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 rounded-3xl"
+              className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-3.5 md:gap-6 pb-4 pt-2 px-4 -mx-4 md:mx-0 md:px-0 no-scrollbar focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 rounded-3xl"
             >
               {GALLERY_ITEMS.map((item, idx) => (
                 <div
@@ -171,7 +137,7 @@ export function GalleryAndTestimonials() {
                   ref={(el) => {
                     galleryCarousel.cardRefs.current[idx] = el;
                   }}
-                  className="flex w-[78%] shrink-0 snap-center md:w-auto"
+                  className="flex w-[80%] shrink-0 snap-center md:w-[calc(33.333%-16px)] md:snap-start"
                 >
                   <StaggerItem className="flex w-full">
                     <motion.article
@@ -250,24 +216,48 @@ export function GalleryAndTestimonials() {
         </div>
       </section>
 
-      {/* Seksi Testimoni Jamaah Minimalis & Ringkas di Mobile */}
+      {/* Seksi Testimoni Jamaah Minimalis */}
       <section className="bg-white py-12 md:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <FadeInSection className="max-w-2xl">
-            <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-amber-600">
-              Testimoni Jamaah Bone &amp; Perantau
-            </p>
-            <h2 className="mt-2.5 font-serif text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900">
-              Cerita Ketenangan Beribadah dari Keluarga di Bone
-            </h2>
-            <p className="mt-2.5 text-xs sm:text-sm text-slate-500">
-              Ilustrasi testimoni contoh untuk presentasi demo — siap diperbarui
-              dengan kutipan asli jamaah di{" "}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
-                lib/mockData.ts
-              </code>
-              .
-            </p>
+          <FadeInSection className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-amber-600">
+                Testimoni Jamaah Bone &amp; Perantau
+              </p>
+              <h2 className="mt-2.5 font-serif text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900">
+                Cerita Ketenangan Beribadah dari Keluarga di Bone
+              </h2>
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-500">
+                Ilustrasi testimoni contoh untuk presentasi demo — siap
+                diperbarui dengan kutipan asli jamaah di{" "}
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                  lib/mockData.ts
+                </code>
+                .
+              </p>
+            </div>
+
+            {/* Tombol Panah Kiri-Kanan Desktop */}
+            <div className="hidden md:flex shrink-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => testimonialCarousel.scrollByCard("prev")}
+                disabled={!testimonialCarousel.canScrollPrev}
+                aria-label="Geser testimoni ke kiri"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 shadow-xs transition-all hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 disabled:opacity-35 disabled:hover:border-slate-300 disabled:hover:bg-white disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => testimonialCarousel.scrollByCard("next")}
+                disabled={!testimonialCarousel.canScrollNext}
+                aria-label="Geser testimoni ke kanan"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 shadow-xs transition-all hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 disabled:opacity-35 disabled:hover:border-slate-300 disabled:hover:bg-white disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
           </FadeInSection>
 
           <div className="mt-7 md:mt-12">
@@ -275,11 +265,12 @@ export function GalleryAndTestimonials() {
             <div className="mb-3 flex items-center justify-between text-xs font-semibold text-emerald-900/80 md:hidden">
               <span>Geser ke samping untuk testimoni lain &rarr;</span>
               <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 font-bold text-emerald-900">
-                {testimonialCarousel.activeIndex + 1} / {DEMO_TESTIMONIALS.length}
+                {testimonialCarousel.activeIndex + 1} /{" "}
+                {DEMO_TESTIMONIALS.length}
               </span>
             </div>
 
-            {/* Mobile: Horizontal Swipe Carousel (w-[85%]) | Desktop: Grid 3 Kolom */}
+            {/* Carousel Aktif di HP (w-[85%]) & Desktop (3 kartu sejajar md:w-[calc(33.333%-16px)]) */}
             <motion.div
               ref={testimonialCarousel.scrollerRef}
               tabIndex={0}
@@ -298,7 +289,7 @@ export function GalleryAndTestimonials() {
                       },
                     }
               }
-              className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 pt-2 px-4 -mx-4 no-scrollbar md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:pt-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
+              className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 md:gap-6 pb-4 pt-2 px-4 -mx-4 md:mx-0 md:px-0 no-scrollbar focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
             >
               {DEMO_TESTIMONIALS.map((item, idx) => (
                 <div
@@ -306,7 +297,7 @@ export function GalleryAndTestimonials() {
                   ref={(el) => {
                     testimonialCarousel.cardRefs.current[idx] = el;
                   }}
-                  className="flex w-[85%] shrink-0 snap-center md:w-auto"
+                  className="flex w-[85%] shrink-0 snap-center md:w-[calc(33.333%-16px)] md:snap-start"
                 >
                   <StaggerItem className="flex w-full">
                     <motion.article

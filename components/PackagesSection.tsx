@@ -5,6 +5,8 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Info,
   ListChecks,
@@ -14,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { TravelPackage } from "@/lib/mockData";
+import { useHorizontalCarousel } from "@/lib/useHorizontalCarousel";
 import {
   FadeInSection,
   MotionButton,
@@ -27,10 +30,6 @@ interface PackagesSectionProps {
   onSelectPackage: (pkg: TravelPackage) => void;
 }
 
-interface ScrollSnapChangeEvent extends Event {
-  snapTargetInline?: Element | null;
-}
-
 export function PackagesSection({
   packages,
   loading = false,
@@ -39,11 +38,10 @@ export function PackagesSection({
 }: PackagesSectionProps) {
   const prefersReduced = useReducedMotion();
   const [detailPkg, setDetailPkg] = useState<TravelPackage | null>(null);
-  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
-
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const useDesktopCarousel = packages.length > 3;
+  const carousel = useHorizontalCarousel(packages.length, prefersReduced);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -97,78 +95,6 @@ export function PackagesSection({
     };
   }, []);
 
-  // Sinkronisasi dot indicator aktif saat carousel mobile digeser (scrollsnapchange + fallback IntersectionObserver)
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller || packages.length <= 1) return;
-
-    const nodes = cardRefs.current.slice(0, packages.length);
-
-    if ("onscrollsnapchange" in HTMLElement.prototype) {
-      const onSnapChange = (event: Event) => {
-        const snapEvent = event as ScrollSnapChangeEvent;
-        const target = snapEvent.snapTargetInline;
-        if (!target) return;
-        const idx = nodes.findIndex((el) => el === target);
-        if (idx >= 0) {
-          setActiveSlideIndex(idx);
-        }
-      };
-
-      scroller.addEventListener("scrollsnapchange", onSnapChange);
-      return () => {
-        scroller.removeEventListener("scrollsnapchange", onSnapChange);
-      };
-    }
-
-    // Fallback untuk Safari & Firefox
-    const observer = new IntersectionObserver(
-      (entries) => {
-        let bestIdx = -1;
-        let bestRatio = 0;
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
-            const idx = nodes.findIndex((el) => el === entry.target);
-            if (idx >= 0) {
-              bestRatio = entry.intersectionRatio;
-              bestIdx = idx;
-            }
-          }
-        }
-        if (bestIdx >= 0) {
-          setActiveSlideIndex(bestIdx);
-        }
-      },
-      {
-        root: scroller,
-        threshold: [0.55, 0.75],
-      }
-    );
-
-    nodes.forEach((node) => {
-      if (node) observer.observe(node);
-    });
-
-    return () => observer.disconnect();
-  }, [packages]);
-
-  useEffect(() => {
-    if (activeSlideIndex >= packages.length && packages.length > 0) {
-      setActiveSlideIndex(0);
-    }
-  }, [packages.length, activeSlideIndex]);
-
-  function scrollToSlide(index: number) {
-    const target = cardRefs.current[index];
-    if (!target) return;
-    target.scrollIntoView({
-      behavior: prefersReduced ? "auto" : "smooth",
-      inline: "center",
-      block: "nearest",
-    });
-    setActiveSlideIndex(index);
-  }
-
   function handleSelectFromModal(pkg: TravelPackage) {
     dialogRef.current?.close();
     setDetailPkg(null);
@@ -181,21 +107,47 @@ export function PackagesSection({
       className="bg-slate-50/75 py-20 sm:py-28 border-y border-slate-200/60"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <FadeInSection className="max-w-2xl">
-          <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-amber-600">
-            Katalog Paket Unggulan
-          </p>
-          <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Pilihan Paket Umrah &amp; Porsi Haji Khusus
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Tampilan ringkas agar mudah dibandingkan. Klik{" "}
-            <strong className="text-slate-800">
-              &ldquo;Lihat Rincian Paket&rdquo;
-            </strong>{" "}
-            untuk fasilitas lengkap atau langsung pilih paket untuk konsultasi
-            WhatsApp.
-          </p>
+        <FadeInSection className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-amber-600">
+              Katalog Paket Unggulan
+            </p>
+            <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              Pilihan Paket Umrah &amp; Porsi Haji Khusus
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+              Tampilan ringkas agar mudah dibandingkan. Klik{" "}
+              <strong className="text-slate-800">
+                &ldquo;Lihat Rincian Paket&rdquo;
+              </strong>{" "}
+              untuk fasilitas lengkap atau langsung pilih paket untuk konsultasi
+              WhatsApp.
+            </p>
+          </div>
+
+          {/* Tombol Panah Kiri-Kanan Desktop (otomatis muncul jika paket > 3) */}
+          {useDesktopCarousel && (
+            <div className="hidden md:flex shrink-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => carousel.scrollByCard("prev")}
+                disabled={!carousel.canScrollPrev}
+                aria-label="Geser paket ke kiri"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 shadow-xs transition-all hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 disabled:opacity-35 disabled:hover:border-slate-300 disabled:hover:bg-white disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => carousel.scrollByCard("next")}
+                disabled={!carousel.canScrollNext}
+                aria-label="Geser paket ke kanan"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 shadow-xs transition-all hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 disabled:opacity-35 disabled:hover:border-slate-300 disabled:hover:bg-white disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </FadeInSection>
 
         {packages.length === 0 && !loading ? (
@@ -212,14 +164,14 @@ export function PackagesSection({
               <div className="mb-3 flex items-center justify-between text-xs font-semibold text-emerald-900/80 md:hidden">
                 <span>Geser ke samping untuk melihat paket lain &rarr;</span>
                 <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 font-bold text-emerald-900">
-                  {activeSlideIndex + 1} / {packages.length}
+                  {carousel.activeIndex + 1} / {packages.length}
                 </span>
               </div>
             )}
 
-            {/* Mobile: Horizontal Swipe Carousel | Desktop (md+): Grid 3 Kolom */}
+            {/* Mobile: Carousel | Desktop: Smart Grid (<= 3) atau Horizontal Carousel (> 3) */}
             <motion.div
-              ref={scrollerRef}
+              ref={carousel.scrollerRef}
               tabIndex={0}
               role="region"
               aria-label="Daftar Paket Umrah dan Haji Khusus"
@@ -238,7 +190,11 @@ export function PackagesSection({
                       },
                     }
               }
-              className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-5 pt-2 px-4 -mx-4 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:pt-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
+              className={
+                useDesktopCarousel
+                  ? "flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 md:gap-6 pb-5 pt-2 px-4 -mx-4 md:mx-0 md:px-0 no-scrollbar focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
+                  : "flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 pb-5 pt-2 px-4 -mx-4 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:pt-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-3xl"
+              }
             >
               {packages.map((pkg, idx) => {
                 const isSelected = selectedPackageId === pkg.id;
@@ -256,9 +212,13 @@ export function PackagesSection({
                   <div
                     key={pkg.id}
                     ref={(el) => {
-                      cardRefs.current[idx] = el;
+                      carousel.cardRefs.current[idx] = el;
                     }}
-                    className="flex w-[85%] shrink-0 snap-center md:w-auto"
+                    className={
+                      useDesktopCarousel
+                        ? "flex w-[85%] shrink-0 snap-center md:w-[calc(33.333%-16px)] md:snap-start"
+                        : "flex w-[85%] shrink-0 snap-center md:w-auto"
+                    }
                   >
                     <StaggerItem className="flex w-full">
                       <motion.article
@@ -419,12 +379,12 @@ export function PackagesSection({
                 aria-label="Navigasi kartu paket"
               >
                 {packages.map((pkg, idx) => {
-                  const isActive = idx === activeSlideIndex;
+                  const isActive = idx === carousel.activeIndex;
                   return (
                     <button
                       key={pkg.id}
                       type="button"
-                      onClick={() => scrollToSlide(idx)}
+                      onClick={() => carousel.scrollToIndex(idx)}
                       aria-label={`Lihat ${pkg.name}`}
                       aria-current={isActive ? "true" : undefined}
                       className="flex h-8 items-center justify-center px-1 cursor-pointer"
