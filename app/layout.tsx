@@ -1,18 +1,54 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://demo-mahabbul-karim.vercel.app";
+
 const SITE_TITLE =
-  "PT Mahabbul Karim (MK Tour & Travel) — Umrah & Haji Khusus Kabupaten Bone";
+  "PT Mahabbul Karim (MK Tour & Travel) — Travel Umroh & Haji Khusus Kabupaten Bone";
 const SITE_DESCRIPTION =
-  "Website Resmi & Sistem Kemitraan Digital PT Mahabbul Karim (MK Tour & Travel) Kabupaten Bone, Sulawesi Selatan. Paket Umrah Januari 2027, Umrah Ramadhan, dan Porsi Haji Khusus.";
+  "Travel Umroh & Porsi Haji Khusus resmi dari Bone/Watampone bersama PT Mahabbul Karim (MK Tour & Travel). Kantor: Jl. Majang No.2 Macege, Bone.";
+
+const travelAgencyJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TravelAgency",
+  name: "PT Mahabbul Karim (MK Tour & Travel)",
+  url: SITE_URL,
+  image: `${SITE_URL}/images/logo-mk.jpg`,
+  logo: `${SITE_URL}/images/logo-mk.jpg`,
+  description: SITE_DESCRIPTION,
+  telephone: "(0481) 23488",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Jl. Majang No.2, Macege, Kec. Tanete Riattang Bar.",
+    addressLocality: "Kabupaten Bone",
+    addressRegion: "Sulawesi Selatan",
+    postalCode: "92732",
+    addressCountry: "ID",
+  },
+  areaServed: {
+    "@type": "AdministrativeArea",
+    name: "Kabupaten Bone, Sulawesi Selatan",
+  },
+  openingHours: "Mo-Sa 08:00-17:00",
+  sameAs: ["https://www.tiktok.com/@mahabbulkarim"],
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-      "https://demo-mahabbul-karim.vercel.app"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  keywords: [
+    "PT Mahabbul Karim",
+    "MK Tour & Travel",
+    "Travel Umroh Bone",
+    "Haji Khusus Bone",
+    "Umroh Watampone",
+    "Biro Perjalanan Bone",
+  ],
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: [{ url: "/images/logo-mk.jpg", type: "image/jpeg" }],
     shortcut: [{ url: "/images/logo-mk.jpg", type: "image/jpeg" }],
@@ -21,6 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    url: SITE_URL,
     type: "website",
     locale: "id_ID",
     siteName: "PT Mahabbul Karim (MK Tour & Travel)",
@@ -62,6 +99,12 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(travelAgencyJsonLd),
+          }}
         />
       </head>
       <body className="font-sans text-slate-900 bg-white antialiased selection:bg-amber-200 selection:text-emerald-950">
