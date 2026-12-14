@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://demo-mahabbul-karim.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://safar-mulia-nusantara.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

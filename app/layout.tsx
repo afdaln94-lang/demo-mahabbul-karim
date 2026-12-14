@@ -2,26 +2,26 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://demo-mahabbul-karim.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://safar-mulia-nusantara.vercel.app";
 
 const SITE_TITLE =
-  "PT Mahabbul Karim (MK Tour & Travel) — Travel Umroh & Haji Khusus Kabupaten Bone";
+  "PT Safar Mulia Nusantara (SM Tour & Travel) — Travel Umroh & Haji Khusus Kabupaten Bone";
 const SITE_DESCRIPTION =
-  "Travel Umroh & Porsi Haji Khusus resmi dari Bone/Watampone bersama PT Mahabbul Karim (MK Tour & Travel). Kantor: Jl. Majang No.2 Macege, Bone.";
+  "Travel Umroh & Porsi Haji Khusus dari Bone/Watampone bersama PT Safar Mulia Nusantara (SM Tour & Travel). Kantor: Jl. Jend. Ahmad Yani No. 18, Watampone.";
 
 const travelAgencyJsonLd = {
   "@context": "https://schema.org",
   "@type": "TravelAgency",
-  name: "PT Mahabbul Karim (MK Tour & Travel)",
+  name: "PT Safar Mulia Nusantara (SM Tour & Travel)",
   url: SITE_URL,
-  image: `${SITE_URL}/images/logo-mk.jpg`,
-  logo: `${SITE_URL}/images/logo-mk.jpg`,
+  image: `${SITE_URL}/images/logo-sm.jpg`,
+  logo: `${SITE_URL}/images/logo-sm.jpg`,
   description: SITE_DESCRIPTION,
-  telephone: "(0481) 23488",
+  telephone: "(0481) 200-123",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Jl. Majang No.2, Macege, Kec. Tanete Riattang Bar.",
-    addressLocality: "Kabupaten Bone",
+    streetAddress: "Jl. Jend. Ahmad Yani No. 18, Watampone",
+    addressLocality: "Kab. Bone",
     addressRegion: "Sulawesi Selatan",
     postalCode: "92732",
     addressCountry: "ID",
@@ -31,7 +31,7 @@ const travelAgencyJsonLd = {
     name: "Kabupaten Bone, Sulawesi Selatan",
   },
   openingHours: "Mo-Sa 08:00-17:00",
-  sameAs: ["https://www.tiktok.com/@mahabbulkarim"],
+  sameAs: ["https://www.tiktok.com/@safarmulianusa"],
 };
 
 export const metadata: Metadata = {
@@ -39,8 +39,8 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   keywords: [
-    "PT Mahabbul Karim",
-    "MK Tour & Travel",
+    "PT Safar Mulia Nusantara",
+    "SM Tour & Travel",
     "Travel Umroh Bone",
     "Haji Khusus Bone",
     "Umroh Watampone",
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [{ url: "/images/logo-mk.jpg", type: "image/jpeg" }],
-    shortcut: [{ url: "/images/logo-mk.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/images/logo-mk.jpg", type: "image/jpeg" }],
+    icon: [{ url: "/images/icon-sm.jpg", type: "image/jpeg" }],
+    shortcut: [{ url: "/images/icon-sm.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/images/icon-sm.jpg", type: "image/jpeg" }],
   },
   openGraph: {
     title: SITE_TITLE,
@@ -60,11 +60,11 @@ export const metadata: Metadata = {
     url: SITE_URL,
     type: "website",
     locale: "id_ID",
-    siteName: "PT Mahabbul Karim (MK Tour & Travel)",
+    siteName: "PT Safar Mulia Nusantara (SM Tour & Travel)",
     images: [
       {
-        url: "/images/logo-mk.jpg",
-        alt: "Logo Resmi PT Mahabbul Karim — MK Tour & Travel Kabupaten Bone",
+        url: "/images/logo-sm.jpg",
+        alt: "Logo PT Safar Mulia Nusantara — SM Tour & Travel Kabupaten Bone",
       },
     ],
   },
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/logo-mk.jpg"],
+    images: ["/images/logo-sm.jpg"],
   },
 };
 

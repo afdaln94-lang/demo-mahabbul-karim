@@ -68,7 +68,9 @@ const JAMAAH_STATUS_STYLE: Record<string, string> = {
 export function AgentPortalClient() {
   const prefersReduced = useReducedMotion();
   const [hydrated, setHydrated] = useState(false);
-  const [originUrl, setOriginUrl] = useState("https://mktourbone.vercel.app");
+  const [originUrl, setOriginUrl] = useState(
+    "https://safar-mulia-nusantara.vercel.app"
+  );
 
   // Login form state
   const [kodeInput, setKodeInput] = useState("");
@@ -169,7 +171,7 @@ export function AgentPortalClient() {
 
       if (foundAgent.status.toLowerCase() !== "aktif") {
         setLoginError(
-          "Akun mitra ini sedang nonaktif. Silakan hubungi Admin PT Mahabbul Karim."
+          "Akun mitra ini sedang nonaktif. Silakan hubungi Admin PT Safar Mulia Nusantara."
         );
         return;
       }
@@ -305,7 +307,7 @@ export function AgentPortalClient() {
                   Kemitraan Digital Terhubung Database
                 </span>
                 <h1 className="mt-4 font-serif text-2xl font-bold leading-snug sm:text-3xl">
-                  Portal Mitra Syiar PT Mahabbul Karim
+                  Portal Mitra Syiar PT Safar Mulia Nusantara
                 </h1>
                 <p className="mt-3 text-sm leading-relaxed text-emerald-100/90">
                   Masuk menggunakan <strong>Kode Agen</strong> dan{" "}
@@ -347,7 +349,7 @@ export function AgentPortalClient() {
                       Nomor WhatsApp Terdaftar
                     </label>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      Gunakan nomor WhatsApp yang didaftarkan oleh Admin MK.
+                      Gunakan nomor WhatsApp yang didaftarkan oleh Admin SM.
                     </p>
                     <input
                       id="agent-wa"
@@ -642,11 +644,12 @@ export function AgentPortalClient() {
                   tabIndex={0}
                   role="region"
                   aria-labelledby="agent-leads-table-title"
-                  className="mk-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
+                  className="sm-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
                 >
-                  <table className="mk-responsive-table text-left text-sm">
+                  <table className="sm-responsive-table text-left text-sm">
                     <caption className="sr-only">
-                      Daftar calon jamaah rekomendasi agen PT Mahabbul Karim
+                      Daftar calon jamaah rekomendasi agen PT Safar Mulia
+                      Nusantara
                     </caption>
                     <thead className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-amber-300">
                       <tr>

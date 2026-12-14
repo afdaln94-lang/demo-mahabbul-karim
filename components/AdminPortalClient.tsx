@@ -78,7 +78,7 @@ function generateAgentCodeFromName(name: string): string {
     .replace(/^-+|-+$/g, "");
   const base = (cleaned.split("-")[0] || "MITRA").slice(0, 10);
   const rand = Math.floor(10 + Math.random() * 90);
-  return `MK-${base}-${rand}`;
+  return `SM-${base}-${rand}`;
 }
 
 interface PackageFormState {
@@ -513,7 +513,7 @@ export function AdminPortalClient() {
   // --- CRUD AGEN & PENCAIRAN UJRAH ---
   function handleAgenNameChange(val: string) {
     setAgenName(val);
-    if (!agenCode || agenCode.startsWith("MK-")) {
+    if (!agenCode || agenCode.startsWith("SM-")) {
       setAgenCode(val.trim() ? generateAgentCodeFromName(val) : "");
     }
   }
@@ -654,7 +654,7 @@ export function AdminPortalClient() {
                   Akses Terproteksi Supabase Auth
                 </span>
                 <h1 className="mt-4 font-serif text-2xl font-bold">
-                  Login Admin PT Mahabbul Karim
+                  Login Admin PT Safar Mulia Nusantara
                 </h1>
                 <p className="mt-2 text-sm text-emerald-100/85">
                   Masuk dengan akun email &amp; password administrator untuk
@@ -675,7 +675,7 @@ export function AdminPortalClient() {
                     type="email"
                     required
                     autoComplete="email"
-                    placeholder="admin@mahabbulkarim.com"
+                    placeholder="admin@safarmulia.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="mt-2 block min-h-12 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 focus:border-emerald-800 focus:bg-white focus:outline-none"
@@ -738,7 +738,7 @@ export function AdminPortalClient() {
                   Manajemen Operasional &amp; Kemitraan
                 </p>
                 <h1 className="mt-1 font-serif text-2xl font-bold text-slate-900 sm:text-3xl">
-                  Dashboard Admin MK Tour &amp; Travel
+                  Dashboard Admin SM Tour &amp; Travel
                 </h1>
                 <p className="mt-1 text-xs text-slate-500">
                   Login sebagai: <strong>{session.user.email}</strong>
@@ -974,9 +974,9 @@ export function AdminPortalClient() {
                     tabIndex={0}
                     role="region"
                     aria-label="Tabel kelola jamaah"
-                    className="mk-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
+                    className="sm-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
                   >
-                    <table className="mk-responsive-table text-left text-sm">
+                    <table className="sm-responsive-table text-left text-sm">
                       <thead className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-amber-300">
                         <tr>
                           <th scope="col" className="px-4 py-3.5">
@@ -1602,9 +1602,9 @@ export function AdminPortalClient() {
                     tabIndex={0}
                     role="region"
                     aria-label="Tabel performa agen"
-                    className="mk-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
+                    className="sm-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
                   >
-                    <table className="mk-responsive-table text-left text-sm">
+                    <table className="sm-responsive-table text-left text-sm">
                       <thead className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-amber-300">
                         <tr>
                           <th scope="col" className="px-4 py-3.5">
@@ -1717,9 +1717,9 @@ export function AdminPortalClient() {
                       tabIndex={0}
                       role="region"
                       aria-label="Tabel pencairan ujrah"
-                      className="mk-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
+                      className="sm-table-wrapper rounded-2xl ring-1 ring-slate-200/70"
                     >
-                      <table className="mk-responsive-table text-left text-sm">
+                      <table className="sm-responsive-table text-left text-sm">
                         <thead className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-amber-300">
                           <tr>
                             <th scope="col" className="px-4 py-3.5">

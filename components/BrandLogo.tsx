@@ -9,9 +9,9 @@ interface BrandLogoProps {
 }
 
 /**
- * Komponen Logo Resmi MK Tour & Travel (PT Mahabbul Karim).
- * Menampilkan gambar resmi `/images/logo-mk.jpg` dengan sudut membulat halus,
- * serta fallback otomatis ke monogram teks "MK" jika gambar gagal dimuat.
+ * Komponen Logo SM Tour & Travel (PT Safar Mulia Nusantara).
+ * Menampilkan gambar `/images/logo-sm.jpg` dengan sudut membulat halus,
+ * serta fallback otomatis ke monogram teks "SM" jika gambar gagal dimuat.
  */
 export function BrandLogo({ variant = "light", href = "/" }: BrandLogoProps) {
   const [logoImgError, setLogoImgError] = useState(false);
@@ -30,9 +30,9 @@ export function BrandLogo({ variant = "light", href = "/" }: BrandLogoProps) {
     <Link
       href={href}
       className="group inline-flex min-w-0 items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
-      aria-label="PT Mahabbul Karim — MK Tour & Travel, kembali ke beranda"
+      aria-label="PT Safar Mulia Nusantara — SM Tour & Travel, kembali ke beranda"
     >
-      {/* Logo resmi /images/logo-mk.jpg dengan sudut membulat halus */}
+      {/* Logo /images/logo-sm.jpg dengan sudut membulat halus */}
       <div
         className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-transform duration-300 group-hover:scale-[1.03] ${
           isDarkSurface
@@ -43,14 +43,14 @@ export function BrandLogo({ variant = "light", href = "/" }: BrandLogoProps) {
         {!logoImgError ? (
           <img
             ref={imgRef}
-            src="/images/logo-mk.jpg"
-            alt="Logo Resmi PT Mahabbul Karim — MK Tour & Travel"
+            src="/images/logo-sm.jpg"
+            alt="Logo PT Safar Mulia Nusantara — SM Tour & Travel"
             className="h-full w-full object-cover"
             onError={() => setLogoImgError(true)}
           />
         ) : (
           <span className="font-serif text-lg font-bold tracking-tight text-amber-400 leading-none select-none">
-            MK
+            SM
           </span>
         )}
       </div>
@@ -61,14 +61,14 @@ export function BrandLogo({ variant = "light", href = "/" }: BrandLogoProps) {
             isDarkSurface ? "text-white" : "text-slate-900"
           }`}
         >
-          MK Tour <span className="text-amber-500">&amp;</span> Travel
+          SM Tour <span className="text-amber-500">&amp;</span> Travel
         </span>
         <span
           className={`truncate text-xs font-medium leading-tight transition-colors duration-300 ${
             isDarkSurface ? "text-emerald-200/90" : "text-emerald-900/85"
           }`}
         >
-          PT Mahabbul Karim &bull; Bone
+          PT Safar Mulia Nusantara &bull; Bone
         </span>
       </div>
     </Link>

@@ -16,7 +16,7 @@ const STEP_ICON_MAP = {
 };
 
 const COMPACT_SUMMARIES: Record<number, string> = {
-  1: "Konsultasi santai & pengurusan paspor di kantor Jl. Majang No.2, Macege.",
+  1: "Konsultasi santai & pengurusan paspor di kantor Jl. Jend. Ahmad Yani No. 18, Watampone.",
   2: "Pembekalan tata cara ibadah dan doa bersama pembimbing di Watampone.",
   3: "Berangkat terkoordinasi dari Bone menuju Bandara Sultan Hasanuddin Makassar.",
   4: "Menunaikan ibadah Umrah & ziarah di Madinah–Makkah dengan pendampingan penuh.",

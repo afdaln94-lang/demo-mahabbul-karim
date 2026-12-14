@@ -155,7 +155,7 @@ export function PackagesSection({
         {packages.length === 0 && !loading ? (
           <div className="mt-12 rounded-3xl bg-white p-10 text-center ring-1 ring-slate-200/80">
             <p className="text-base font-semibold text-slate-600">
-              Belum ada paket aktif saat ini. Silakan hubungi Admin MK via
+              Belum ada paket aktif saat ini. Silakan hubungi Admin SM via
               WhatsApp untuk informasi jadwal terbaru.
             </p>
           </div>
@@ -405,7 +405,7 @@ export function PackagesSection({
         ref={dialogRef}
         aria-labelledby="pkg-modal-title"
         {...({ closedby: "any" } as Record<string, string>)}
-        className="mk-dialog w-full"
+        className="sm-dialog w-full"
       >
         {detailPkg && (
           <div className="flex max-h-[86dvh] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200">

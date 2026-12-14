@@ -60,8 +60,8 @@ export function GalleryAndTestimonials() {
                 Jejak Kebersamaan Ibadah di Makkah &amp; Madinah
               </h2>
               <p className="mt-3 text-sm sm:text-base md:text-lg leading-relaxed text-emerald-100/90">
-                Saksikan liputan perjalanan nyata jamaah PT Mahabbul Karim secara
-                berkala di akun TikTok resmi kami.
+                Saksikan liputan perjalanan jamaah PT Safar Mulia Nusantara
+                secara berkala di akun media sosial simulasi kami.
               </p>
             </div>
 

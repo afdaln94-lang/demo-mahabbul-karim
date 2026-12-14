@@ -111,7 +111,7 @@ export function SavingsCalculator({
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
             Geser nominal tabungan bulanan Anda untuk melihat estimasi waktu
-            menabung hingga siap berangkat bersama PT Mahabbul Karim.
+            menabung hingga siap berangkat bersama PT Safar Mulia Nusantara.
           </p>
         </FadeInSection>
 
@@ -196,7 +196,7 @@ export function SavingsCalculator({
                     value={monthlySaving}
                     onChange={(e) => setMonthlySaving(Number(e.target.value))}
                     aria-valuetext={`${formatRupiah(monthlySaving)} per bulan`}
-                    className="mk-range"
+                    className="sm-range"
                   />
                   <div className="mt-2.5 flex justify-between text-xs font-semibold text-slate-400">
                     <span>Rp 500.000</span>
@@ -294,7 +294,7 @@ export function SavingsCalculator({
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/75">
                       Simulasi dihitung dari bulan berjalan. Jadwal resmi
-                      menyesuaikan kuota PT Mahabbul Karim.
+                      menyesuaikan kuota PT Safar Mulia Nusantara.
                     </p>
                   </div>
                 </div>

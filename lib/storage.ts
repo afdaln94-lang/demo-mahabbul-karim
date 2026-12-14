@@ -1,6 +1,6 @@
-const REFERRAL_STORAGE_KEY = "mk_travel_referral_v2";
-const SESSION_CLICKED_PREFIX = "mk_travel_clicked_ref_";
-const AGENT_SESSION_STORAGE_KEY = "mk_travel_agent_session_v2";
+const REFERRAL_STORAGE_KEY = "sm_travel_referral_v2";
+const SESSION_CLICKED_PREFIX = "sm_travel_clicked_ref_";
+const AGENT_SESSION_STORAGE_KEY = "sm_travel_agent_session_v2";
 
 const REFERRAL_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 hari
 
@@ -108,7 +108,7 @@ export function markReferralClickedInSession(code: string): boolean {
 
 export function generateBookingCode(): string {
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
-  return `MK-2027-${randomDigits}`;
+  return `SM-2027-${randomDigits}`;
 }
 
 export function saveAgentSession(session: StoredAgentSession): void {

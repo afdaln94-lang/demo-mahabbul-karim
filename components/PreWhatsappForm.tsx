@@ -132,7 +132,7 @@ export function PreWhatsappForm({
       }
 
       const whatsappMessage = [
-        `Assalamu'alaikum Admin PT Mahabbul Karim (MK Tour & Travel),`,
+        `Assalamu'alaikum Admin PT Safar Mulia Nusantara (SM Tour & Travel),`,
         ``,
         `Saya ingin konsultasi & amankan seat dengan data berikut:`,
         `• Kode Booking: ${bookingCode}`,
@@ -206,8 +206,8 @@ export function PreWhatsappForm({
               <p className="mt-4 text-base leading-relaxed text-slate-600">
                 Isi data singkat untuk memperoleh{" "}
                 <strong className="text-slate-800">Kode Booking Resmi</strong>{" "}
-                yang langsung tersimpan di sistem PT Mahabbul Karim serta pesan
-                WhatsApp otomatis untuk tim Admin MK.
+                yang langsung tersimpan di sistem PT Safar Mulia Nusantara serta
+                pesan WhatsApp otomatis untuk tim Admin SM.
               </p>
             </div>
 
@@ -278,7 +278,7 @@ export function PreWhatsappForm({
                       {COMPANY_INFO.demoTesterWhatsappNumber}
                     </strong>
                     . Saat tayang penuh, tujuan WA dapat dialihkan ke nomor
-                    Admin MK{" "}
+                    Admin SM{" "}
                     <strong>{COMPANY_INFO.liveAdminWhatsappDisplay}</strong>.
                   </p>
                 </div>
@@ -331,7 +331,7 @@ export function PreWhatsappForm({
                       ? "jamaah-name-hint jamaah-name-error"
                       : "jamaah-name-hint"
                   }
-                  className="mk-input mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
+                  className="sm-input mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
                 />
                 {showNameError && (
                   <p
@@ -373,7 +373,7 @@ export function PreWhatsappForm({
                       ? "jamaah-wa-hint jamaah-wa-error"
                       : "jamaah-wa-hint"
                   }
-                  className="mk-input mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
+                  className="sm-input mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
                 />
                 {showWhatsappError && (
                   <p
@@ -422,7 +422,7 @@ export function PreWhatsappForm({
                       ? "jamaah-origin-hint jamaah-origin-error"
                       : "jamaah-origin-hint"
                   }
-                  className="mk-input mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
+                  className="sm-input mt-2 block min-h-13 w-full rounded-2xl border border-slate-300 bg-slate-50/40 px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-800 focus:bg-white focus:outline-none"
                 />
                 <datalist id="bone-districts-list">
                   {BONE_DISTRICTS_SUGGESTIONS.map((district) => (
@@ -522,8 +522,8 @@ export function PreWhatsappForm({
                 <p className="text-sm text-emerald-900">
                   Data calon jamaah <strong>{result.fullName}</strong> untuk{" "}
                   <strong>{result.packageName}</strong> telah tercatat permanen
-                  di database PT Mahabbul Karim. Silakan lanjutkan konfirmasi ke
-                  WhatsApp:
+                  di database PT Safar Mulia Nusantara. Silakan lanjutkan
+                  konfirmasi ke WhatsApp:
                 </p>
 
                 <div className="rounded-2xl bg-white p-5 ring-1 ring-emerald-900/10">
@@ -560,7 +560,7 @@ export function PreWhatsappForm({
                   <code className="font-mono font-semibold text-slate-900">
                     {COMPANY_INFO.demoTesterWhatsappNumber}
                   </code>
-                  . Nomor Admin MK resmi di footer tetap{" "}
+                  . Kontak Admin SM simulasi di footer adalah{" "}
                   <strong>{COMPANY_INFO.liveAdminWhatsappDisplay}</strong>.
                 </p>
               </div>

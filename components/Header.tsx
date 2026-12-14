@@ -48,7 +48,7 @@ export function Header({
             aria-hidden="true"
           />
           <span className="truncate sm:hidden">
-            Prototipe Demo &bull; PT Mahabbul Karim
+            Prototipe Simulasi &bull; PT Safar Mulia Nusantara
           </span>
           <span className="hidden truncate sm:inline">
             {COMPANY_INFO.demoBannerText}

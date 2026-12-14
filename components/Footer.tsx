@@ -67,7 +67,7 @@ export function Footer() {
           {/* Kontak Resmi */}
           <div className="md:col-span-3 space-y-4">
             <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-amber-400">
-              Kontak Resmi MK
+              Kontak Simulasi SM
             </h2>
             <ul className="space-y-3 text-sm">
               <li>
@@ -88,7 +88,7 @@ export function Footer() {
                   aria-hidden="true"
                 />
                 <span>
-                  WhatsApp Admin MK:{" "}
+                  WhatsApp Admin SM:{" "}
                   <strong className="text-white">
                     {COMPANY_INFO.liveAdminWhatsappDisplay}
                   </strong>

@@ -124,13 +124,13 @@ export function mapDbPaketToTravelPackage(row: DbPaket): TravelPackage {
       facilities.length > 0
         ? facilities
         : [
-            "Pendampingan keberangkatan dari kantor Macege, Kabupaten Bone",
+            "Pendampingan keberangkatan dari kantor Watampone, Kabupaten Bone",
             "Bimbingan manasik tatap muka di Watampone",
             "Pendampingan penuh selama ibadah di Tanah Suci",
           ],
     packageNotes: [
       `Harga tertera: ${row.harga_tampil} (${row.jadwal_berangkat}).`,
-      "Pendaftaran & konsultasi langsung tersedia di kantor Jl. Majang No.2 Macege, Bone atau via WhatsApp Admin MK.",
+      "Pendaftaran & konsultasi langsung tersedia di kantor Jl. Jend. Ahmad Yani No. 18, Watampone atau via WhatsApp Admin SM.",
     ],
     estimatedCommissionIdr: isHaji ? 1500000 : 1000000,
     eligibleForSavingsCalc: !isHaji && row.harga_angka > 0,

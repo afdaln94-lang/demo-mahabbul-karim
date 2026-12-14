@@ -74,25 +74,23 @@ export interface LeadRecord {
 }
 
 export const COMPANY_INFO = {
-  legalName: "PT Mahabbul Karim",
-  brandName: "MK Tour & Travel",
+  legalName: "PT Safar Mulia Nusantara",
+  brandName: "SM Tour & Travel",
   tagline: "Biro Perjalanan Umrah & Haji Khusus Kabupaten Bone",
-  demoBannerText:
-    "Prototipe Demo — Website & Sistem Kemitraan Digital PT Mahabbul Karim",
+  demoBannerText: "Prototipe Simulasi • PT Safar Mulia Nusantara",
   address:
-    "Jl. Majang No.2, Macege, Kec. Tanete Riattang Bar., Kabupaten Bone, Sulawesi Selatan 92732",
-  officePhone: "(0481) 23488",
-  officePhoneHref: "tel:+6248123488",
-  liveAdminWhatsappDisplay: "0851-8264-1571",
-  liveAdminWhatsappNumber: "6285182641571",
+    "Jl. Jend. Ahmad Yani No. 18, Watampone, Kab. Bone, Sulawesi Selatan 92732",
+  officePhone: "(0481) 200-123",
+  officePhoneHref: "tel:+62481200123",
+  liveAdminWhatsappDisplay: "0812-0000-2027 (Simulasi)",
+  liveAdminWhatsappNumber: "6281200002027",
   /**
-   * Nomor WhatsApp tujuan redirect (wa.me) khusus MODE DEMO / presentasi
-   * agar uji coba tidak mengganggu nomor operasional kantor sebelum go-live.
-   * Gunakan liveAdminWhatsappNumber saat sudah live.
+   * Nomor WhatsApp tujuan redirect (wa.me) untuk uji coba presentasi.
+   * Dipertahankan agar demonstrasi redirect WhatsApp tetap berfungsi langsung.
    */
   demoTesterWhatsappNumber: "6285352725705",
-  tiktokHandle: "@mahabbulkarim",
-  tiktokUrl: "https://www.tiktok.com/@mahabbulkarim",
+  tiktokHandle: "@safarmulianusa",
+  tiktokUrl: "https://www.tiktok.com/@safarmulianusa",
   operatingHours: "Senin–Sabtu, mulai 08.00 WITA",
   googleRating: "4,7/5",
   googleReviewsCount: 26,
@@ -108,7 +106,7 @@ export const TRUST_BADGES = [
   },
   {
     id: "tiktok-community",
-    label: "2.600+ Pengikut TikTok @mahabbulkarim",
+    label: "2.600+ Pengikut @safarmulianusa",
     subtext: "Dokumentasi ibadah rutin & transparan",
     iconKey: "video" as const,
   },
@@ -124,7 +122,7 @@ export const DEPARTURE_STEPS: DepartureStep[] = [
   {
     stepNumber: 1,
     title: "Pendaftaran & Konsultasi",
-    location: "Kantor Jl. Majang No.2, Macege",
+    location: "Kantor Jl. Jend. Ahmad Yani No. 18, Watampone",
     description:
       "Daftar langsung di kantor pusat Watampone atau melalui WhatsApp. Tim admin membantu kelengkapan paspor dan berkas dengan sabar.",
     iconKey: "office",
@@ -161,6 +159,7 @@ export const PACKAGES: TravelPackage[] = [
     name: "Paket Umrah Januari 2027",
     shortName: "Umrah Januari 2027",
     category: "umrah",
+    harga_tampil: "Rp 36.900.000",
     priceDisplay: "Rp 36.900.000",
     priceSubLabel: "Mulai dari",
     numericPriceIdr: 36900000,
@@ -180,12 +179,12 @@ export const PACKAGES: TravelPackage[] = [
       "Makan 3x sehari menu Nusantara yang akrab di lidah jamaah Sulawesi Selatan",
       "Bimbingan manasik tatap muka di Watampone + pendampingan muthawwif selama ibadah",
       "Program ziarah lengkap: Ziarah Raodah Madinah, Ziarah Makkah, & Pelaksanaan Umrah",
-      "Perlengkapan umrah eksklusif MK Tour & Travel & bantuan pengurusan berkas paspor/visa",
+      "Perlengkapan umrah eksklusif SM Tour & Travel & bantuan pengurusan berkas paspor/visa",
     ],
     packageNotes: [
       "Harga mulai Rp 36.900.000 (jadwal keberangkatan 12 Januari 2027, seat terbatas).",
-      "Titik kumpul rombongan dari Kabupaten Bone dikoordinasikan langsung oleh tim kantor Macege.",
-      "Informasi detail kamar (Quad/Triple/Double) dan syarat DP dapat dikonfirmasi via Admin MK.",
+      "Titik kumpul rombongan dari Kabupaten Bone dikoordinasikan langsung oleh tim kantor Watampone.",
+      "Informasi detail kamar (Quad/Triple/Double) dan syarat DP dapat dikonfirmasi via Admin SM.",
     ],
     estimatedCommissionIdr: 1500000,
     eligibleForSavingsCalc: true,
@@ -195,6 +194,7 @@ export const PACKAGES: TravelPackage[] = [
     name: "Paket Umrah Ramadhan",
     shortName: "Umrah Ramadhan",
     category: "umrah",
+    harga_tampil: "Rp 42.500.000",
     priceDisplay: "Hubungi Admin",
     priceSubLabel: "Harga Simulasi Rp 42.500.000",
     numericPriceIdr: 42500000,
@@ -217,7 +217,7 @@ export const PACKAGES: TravelPackage[] = [
       "Konsultasi pilihan tanggal keberangkatan awal/pertengahan/akhir Ramadhan",
     ],
     packageNotes: [
-      "Harga simulasi demo Rp 42.500.000 — silakan hubungi Admin MK untuk penawaran resmi sesuai musim.",
+      "Harga simulasi demo Rp 42.500.000 — silakan hubungi Admin SM untuk penawaran resmi sesuai musim.",
       "Tersedia opsi pendaftaran keluarga sekaligus dari Bone maupun perantau luar kota.",
     ],
     estimatedCommissionIdr: 1750000,
@@ -228,6 +228,7 @@ export const PACKAGES: TravelPackage[] = [
     name: "Porsi Haji Khusus (Kuota Pemerintah)",
     shortName: "Porsi Haji Khusus",
     category: "haji",
+    harga_tampil: "$4.200",
     priceDisplay: "$4.200",
     priceSubLabel: "Porsi mulai dari",
     scheduleOrWaitLabel: "Estimasi Masa Tunggu",
@@ -238,7 +239,7 @@ export const PACKAGES: TravelPackage[] = [
     highlights: [
       "Nomor porsi resmi kuota Haji Khusus pemerintah",
       "Estimasi masa tunggu jauh lebih singkat (4 s.d. 9 tahun)",
-      "Pendampingan setoran awal & administrasi di kantor Macege",
+      "Pendampingan setoran awal & administrasi di kantor Watampone",
     ],
     detailedFacilities: [
       "Pendaftaran resmi nomor porsi Haji Khusus kuota Pemerintah Republik Indonesia",
@@ -249,7 +250,7 @@ export const PACKAGES: TravelPackage[] = [
     ],
     packageNotes: [
       "Porsi awal mulai $4.200 (mengikuti ketentuan kurs dan regulasi resmi saat pendaftaran).",
-      "Calon jamaah dapat berkonsultasi langsung di kantor Jl. Majang No.2 Macege atau via WhatsApp.",
+      "Calon jamaah dapat berkonsultasi langsung di kantor Jl. Jend. Ahmad Yani No. 18, Watampone atau via WhatsApp.",
     ],
     estimatedCommissionIdr: 2500000,
     eligibleForSavingsCalc: false,
@@ -271,7 +272,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Ziarah Makkah",
     location: "Makkah Al-Mukarramah",
     caption:
-      "Dokumentasi ziarah jamaah PT Mahabbul Karim ke situs bersejarah sekitar Kota Makkah bersama pembimbing.",
+      "Dokumentasi ziarah jamaah PT Safar Mulia Nusantara ke situs bersejarah sekitar Kota Makkah bersama pembimbing.",
     tiktokUrl: COMPANY_INFO.tiktokUrl,
     accentTheme: "makkah",
   },
@@ -302,7 +303,7 @@ export const DEMO_TESTIMONIALS: DemoTestimonial[] = [
     origin: "Kec. Tanete Riattang, Kab. Bone",
     packageTaken: "Umrah Reguler",
     quote:
-      "Alhamdulillah sangat terbantu karena kantornya dekat di Macege. Waktu manasik di Watampone dijelaskan pelan-pelan, jadi kami yang sudah berumur tidak bingung saat di Madinah dan Makkah.",
+      "Alhamdulillah sangat terbantu karena kantornya mudah dijangkau di Watampone. Waktu manasik dijelaskan pelan-pelan, jadi kami yang sudah berumur tidak bingung saat di Madinah dan Makkah.",
     rating: 5,
   },
   {
@@ -311,7 +312,7 @@ export const DEMO_TESTIMONIALS: DemoTestimonial[] = [
     origin: "Kec. Mare, Kab. Bone",
     packageTaken: "Umrah Keluarga",
     quote:
-      "Dari keberangkatan kumpul menuju Bandara Sultan Hasanuddin sampai pulang lagi ke Bone, tim MK Tour & Travel sigap membantu koper dan kebutuhan jamaah. InsyaAllah berkah dan amanah.",
+      "Dari keberangkatan kumpul menuju Bandara Sultan Hasanuddin sampai pulang lagi ke Bone, tim SM Tour & Travel sigap membantu koper dan kebutuhan jamaah. InsyaAllah berkah dan amanah.",
     rating: 5,
   },
   {
@@ -320,7 +321,7 @@ export const DEMO_TESTIMONIALS: DemoTestimonial[] = [
     origin: "Perantau Bone di Makassar",
     packageTaken: "Pendaftaran Orang Tua dari Bone",
     quote:
-      "Saya mendaftarkan orang tua yang tinggal di Bone lewat WhatsApp Admin MK. Prosesnya jelas, transparan, dan saya tenang karena ada pendampingan langsung dari Bone sampai Tanah Suci.",
+      "Saya mendaftarkan orang tua yang tinggal di Bone lewat WhatsApp Admin SM. Prosesnya jelas, transparan, dan saya tenang karena ada pendampingan langsung dari Bone sampai Tanah Suci.",
     rating: 5,
   },
 ];
@@ -344,26 +345,22 @@ export const BONE_DISTRICTS_SUGGESTIONS: string[] = [
 export const DEMO_AGENT: DemoAgentProfile = {
   code: "UST-AHMAD",
   name: "Ust. Ahmad",
-  roleTitle: "Mitra Syiar Resmi (Mode Demo)",
+  roleTitle: "Mitra Syiar Resmi (Mode Simulasi)",
   area: "Watampone & Kec. Tanete Riattang, Bone",
-  phoneDisplay: "0812-4100-XXXX",
+  phoneDisplay: "0812-0000-XXXX",
   initialClicks: 38,
 };
 
-/**
- * Daftar kode agen dikenal pada mode demo untuk menampilkan nama mitra
- * saat link ?ref=KODE dibuka. Kode lain tetap didukung secara dinamis.
- */
 export const KNOWN_DEMO_AGENTS: Record<string, string> = {
   "UST-AHMAD": "Ust. Ahmad",
   "HJ-RAHMA": "Hj. Rahmawati (Mitra Mare)",
-  "MK-BONE": "Tim Syiar MK Bone",
+  "SM-BONE": "Tim Syiar SM Bone",
 };
 
 export const INITIAL_DEMO_LEADS: LeadRecord[] = [
   {
     id: "lead-demo-1",
-    bookingCode: "MK-2027-1042",
+    bookingCode: "SM-2027-1042",
     fullName: "H. Baharuddin",
     whatsapp: "0852-9910-4421",
     origin: "Kec. Tanete Riattang Barat, Bone",
@@ -378,7 +375,7 @@ export const INITIAL_DEMO_LEADS: LeadRecord[] = [
   },
   {
     id: "lead-demo-2",
-    bookingCode: "MK-2027-1058",
+    bookingCode: "SM-2027-1058",
     fullName: "Ibu St. Aminah",
     whatsapp: "0813-5521-7780",
     origin: "Kec. Mare, Bone",
@@ -393,7 +390,7 @@ export const INITIAL_DEMO_LEADS: LeadRecord[] = [
   },
   {
     id: "lead-demo-3",
-    bookingCode: "MK-2027-1071",
+    bookingCode: "SM-2027-1071",
     fullName: "Andi Mappanyukki",
     whatsapp: "0821-8840-3109",
     origin: "Perantau Bone di Makassar",
